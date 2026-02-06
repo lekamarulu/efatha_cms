@@ -1,0 +1,55 @@
+{% load static %}
+{% load crispy_forms_tags %}
+<style>
+    .table {
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 0;
+        background-color: transparent;
+    }
+
+    .table td, .table th {
+        padding: .55rem;
+        vertical-align: top;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .modal-dialog {
+        max-width: 900px;
+    }
+
+    .form-row {
+        padding-top: 15px;
+        background-color: #FDFEFF;
+        background-clip: padding-box;
+        border: 1px solid rgba(0, 0, 0, .2);
+        border-radius: 0;
+        outline: 0;
+    }
+
+    #leadershiprole-details {
+        border: 1px Solid #e6e5e5;
+    }
+</style>
+<div id="leadershiprole-details">
+    <div class="d-flex justify-content-between ml-2 mr-2 mt-3">
+        <div class="title"><h5><strong>Leadershiprole Details:</strong></h5></div>
+        <div class="btn-group">
+            <button class="btn btn-blue btn-leadershiprole-detail-close"><span class="btn-icon"><i class="ti ti-close"></i> Close</span>
+            </button>
+        </div>
+    </div>
+    <hr/>
+    <table class="table table-striped table-condensed table-sm">
+        <tbody>
+        <tr>
+            <th scope="col" width="10%"><span style="font-weight: 600">Name:</span></th>
+            <td scope="col" width="37%"><span id="leadershiprole">{{ leadershiprole.name_lang1 }}</span></td>
+        </tr>
+        <tr>
+            <th scope="col" width="10%"><span style="font-weight: 600">Jina:</span></th>
+            <td scope="col" width="37%"><span id="leadershiprole">{{ leadershiprole.name_lang2 }}</span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>

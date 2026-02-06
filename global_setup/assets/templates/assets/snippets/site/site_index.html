@@ -1,0 +1,251 @@
+{% extends "base_child.html" %}
+{% load crispy_forms_tags %}
+
+{% block side_menu %}
+    {% include "fixed_assets/side_menu.html" %}
+{% endblock %}
+{% block breadcramb %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'fixed_assets:setup:index' %}"><i class="ti ti-layout-grid2"></i></a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="">Receipts</a>
+    </li>
+{% endblock %}
+{% block inner-navbar %}
+    <li class="receipts-nav nav-item">
+        <a class="nav-link active" href="#receipts" data-toggle="tab">Receipts</a>
+    </li>
+    <li class="receipts-nav nav-item">
+        <a class="nav-link" href="#bank-deposits" data-toggle="tab">Bank Deposits</a>
+    </li>
+{% endblock %}
+{% block inner-content %}
+    <div class="tab-pane fade show active" id="receipts">
+        <div id="receipts-list" class="table-responsive">
+            <div id="receipts-content" class="ajax-loader">
+{#                {% url 'fixed_assets:setup:receipt_detail' 1014 %}#}
+                {% include 'fixed_assets/receipts/snippets/receipts_list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="bank-deposits">
+        <div id="bank-deposits-list" class="table-responsive">
+            <div id="bank-deposits-content" class="ajax-loader">
+                {% include 'fixed_assets/receipts/snippets/bank_deposits_list.html' %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{{ scripts.super }}
+{% block scripts %}
+    <script>
+        $(document).ready(function () {
+
+            // Receipts  Scripts
+            $(function () {
+                const receipts_table = $("#receipts-table").DataTable({
+                    pageLength: 100,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#receipts-table-filter.mr-2'><'#receipts-table-search'><'#receipts-table-length.mr-auto'><'#receipts-table-buttons'B><'#receipts-action-buttons.ml-2'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {extend: 'copy', className: 'btn btn-blue', title: "Receipts", exportOptions: {columns: [1, 2, 3, 4, 5, 6,7]}},
+                        {extend: 'csv', className: 'btn btn-blue', title: "Receipts", exportOptions: {columns: [1, 2, 3, 4, 5, 6,7]}},
+                        {extend: 'excel', className: 'btn btn-blue', title: "Receipts", exportOptions: {columns: [1, 2, 3, 4, 5, 6,7]}},
+                        {extend: 'print', className: 'btn btn-blue', title: "Receipts", exportOptions: {columns: [1, 2, 3, 4, 5, 6,7]}}
+                    ],
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'receiptno',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1]
+                        },
+                        {
+                            name: 'amount',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            render: $.fn.dataTable.render.number( ',', '.', 2 )
+                        },
+                        {
+                            name: 'currency',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3]
+                        },
+                        {
+                            name: 'transdate',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4],
+                               render: function (value) {
+                                if (value === '') return "";
+                                return moment(value).format('DD-MMM-YYYY');
+                            },
+                        },
+                        {
+                            name: 'project',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5]
+                        },
+                        {#{#}
+                        {#    name: 'costcentre',#}
+                        {#    orderable: true,#}
+                        {#    searchable: true,#}
+                        {#    targets: [6]#}
+                        {#,#}
+                        {
+                            name: 'finyear',
+                            orderable: true,
+                            searchable: true,
+                            targets: [6],
+                        },
+                        {
+                            name: 'paymethod',
+                            orderable: true,
+                            searchable: true,
+                            targets: [7],
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [8],
+                            width: 2,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-receipt-view" title="View" receipt-id="' + row[0] + '"><i class="ti-eye"></i></button>'
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'fixed_assets:setup:receipts_list_json' %}",
+                        data: function (d) {
+                            d.active = $('#receipts-status-filter').val();
+                        }
+                    }
+                });
+
+                $("#receipts-table-filter").html('' +
+                    '<select class="select-picker show-tick form-control" ' +
+                    '   id="receipts-status-filter" title="Filter by Status" data-style="btn-solid" data-width="150px" name="active">' +
+                    '   <option value="">All</option>' +
+                    '   <option value="True">Active</option>' +
+                    '   <option value="False">Inactive</option>' +
+                    '</select>');
+                $('#receipts-status-filter').on('change', function () {
+                    receipts_table.draw();
+                });
+                $("#receipts-table-length").html('<select class="select-picker show-tick form-control" id="receipt-length" data-style="btn-solid" data-width="100px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#receipts-length").on("change", function () {
+                    receipts_table.page.len(this.value).draw();
+                });
+                $("#receipts-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="receipt-key-search"\n' +
+                    '       type="text" placeholder="Search Receipt...">\n' +
+                    '</div>'
+                );
+                $("#receipt-key-search").on("keyup", function () {
+                    receipts_table.search(this.value).draw();
+                });
+
+                $("#receipts-action-buttons").html('' +
+                    '<button id="btn-receipt-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Post Receipt</span>\n' +
+                    '</button>'
+                );
+                
+                $("#btn-receipt-new").on("click", function () {
+                    $.get("{% url 'fixed_assets:setup:receipt_create' %}", "", function (response) {
+                        $("#receipts-table_wrapper").hide();
+                        $("#receipts-content").append(response)
+                    });
+                });
+                $(document).on("click", "#btn-receipt-create", function () {
+                    var form = $("#receipt-create-form");
+
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#receipt-form").remove();
+                                    $("#receipts-table_wrapper").show();
+                                    $(".receipts-nav").closest(".nav-tabs").parent().show();
+                                    receipts_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                    $("#receipts-table_wrapper").hide();
+                                    $("#receipt-form").remove();
+                                    $("#receipts-content").append(response);
+                                } else {
+                                    $("#receipts-table_wrapper").hide();
+                                    $("#receipt-form").remove();
+                                    $("#receipts-content").append(response);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-receipt-create-close', function () {
+                    $("#receipt-form").remove();
+                    $(".receipts-nav").closest(".nav-tabs").parent().show();
+                    $("#receipts-table_wrapper").show();
+                });
+
+                $(document).on('click', '.btn-receipt-view', function () {
+                    var receipt_id = $(this).attr('receipt-id');
+                    var url = "/fixed_assets/receipts/receipts/detail/ " + receipt_id;
+                    $.get(url, "", function (resp) {
+                        $("#receipts-table_wrapper").hide();
+                        $("#receipts-content").append(resp)
+                    })
+                });
+                $(document).on("click", ".btn-receipt-detail-close", function () {
+                    $("#receipt-details").remove();
+                    $("#receipts-table_wrapper").show();
+                    $(".receipts-nav").closest(".nav-tabs").parent().show();
+                    receipts_table.draw();
+                });
+            });
+
+        });
+    </script>
+{% endblock %}

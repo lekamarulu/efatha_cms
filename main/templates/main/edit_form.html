@@ -1,0 +1,55 @@
+{% load static %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+
+<link href="{% static 'css/custom.css' %}" rel="stylesheet"/>
+<style>
+    .form-body .form-group {
+        margin: 0.1rem;
+        padding: 0.1rem;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div id="update-form">
+    <div class="form-content">
+        <div class="form-header" {{ hidden }}>
+            <h5 class="form-title">{{ formname }} Update</h5>
+            <button type="button"
+                    class="btn btn-danger btn-update-close  {{ button_id }}"
+                    aria-label="Close">
+
+                <span aria-hidden="true">x</span>
+
+            </button>
+        </div>
+
+        <div class="form-body">
+            {% crispy form %}
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $('.money').autoNumeric('init');
+
+    //fields to hide
+    $("#id_snag_project").hide();
+    $(".table-nav").closest(".nav-tabs").parent().hide();
+    $('.select2').select2({
+        minimumResultsForSearch: 10
+    });
+
+    $(document).ready(function () {
+        $('.money').css('text-align', 'right');
+    });
+
+
+    $(".datepicker").datepicker({
+        autoclose: true,
+        format: 'yyyy-mm-dd'
+    });
+
+
+</script>

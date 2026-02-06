@@ -1,0 +1,3427 @@
+{% extends "base_child.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block styles %}
+    <link href="{% static 'css/datatables/custom.css' %}" rel="stylesheet"/>
+{% endblock %}
+
+{% block side_menu %}
+    {% include "global_setup/side_menu.html" %}
+{% endblock %}
+
+{% block breadcramb %}
+    <li class="breadcrumb-item">
+        <a href=""><i class="ti ti-layout-grid2"></i></a>
+    </li>
+    <li class="breadcrumb-item">
+        {{ module }}
+    </li>
+    <li class="breadcrumb-item">
+        <a href="">{{ sub_module }}</a>
+    </li>
+{% endblock %}
+{% block inner-navbar %}
+    <li class="table-nav nav-item">
+        <a class="nav-link active" href="#sites" data-toggle="tab">Sites</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#sitelocations" data-toggle="tab">Locations</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#assetcustodians" data-toggle="tab">Custodians</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#facilitytypes" data-toggle="tab">Facility Types</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#sitefacilitys" data-toggle="tab">Facilities</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#assetcategorys" data-toggle="tab">Categories</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#assetsubcategorys" data-toggle="tab">Sub Categories</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#assetindex" data-toggle="tab">Indices</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#usefulliferef" data-toggle="tab">Category Useful Life</a>
+    </li>
+    <li class="table-nav nav-item">
+        <a class="nav-link" href="#assetmodels" data-toggle="tab">Model</a>
+    </li>
+
+{% endblock %}
+{% block inner-content %}
+    <div class="tab-pane fade show active" id="sites">
+        <div id="sites-list" class="table-responsive">
+            <div id="sites-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/site/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="sitelocations">
+        <div id="sitelocations-list" class="table-responsive">
+            <div id="sitelocations-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/sitelocation/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="assetcustodians">
+        <div id="assetcustodians-list" class="table-responsive">
+            <div id="assetcustodians-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/assetcustodian/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="facilitytypes">
+        <div id="facilitytypes-list" class="table-responsive">
+            <div id="facilitytypes-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/facilitytype/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="sitefacilitys">
+        <div id="sitefacilitys-list" class="table-responsive">
+            <div id="sitefacilitys-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/sitefacility/list.html' %}
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade show" id="assetcategorys">
+        <div id="assetcategorys-list" class="table-responsive">
+            <div id="assetcategorys-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/assetcategory/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="assetsubcategorys">
+        <div id="assetsubcategorys-list" class="table-responsive">
+            <div id="assetsubcategorys-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/assetsubcategory/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="assetindex">
+        <div id="assetindexs-list" class="table-responsive">
+            <div id="assetindexs-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/assetindex/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="usefulliferef">
+        <div id="usefulliferefs-list" class="table-responsive">
+            <div id="usefulliferefs-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/usefulliferef/list.html' %}
+            </div>
+        </div>
+    </div>
+    <div class="tab-pane fade show" id="assetmodels">
+        <div id="assetmodels-list" class="table-responsive">
+            <div id="assetmodels-content" class="ajax-loader">
+                {% include 'fixed_assets/snippets/assetmodel/list.html' %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{{ scripts.super }}
+{% block scripts %}
+    <script>
+        $(document).ready(function () {
+
+            $(".datepicker").datepicker({
+                autoclose: true
+            });
+
+            $("a[data-toggle='tab']").on("show.bs.tab", function (e) {
+                localStorage.setItem("activeTab", $(e.target).attr("href"));
+            });
+            var activeTab = localStorage.getItem("activeTab");
+            if (activeTab) {
+                var navTab = $(".nav-tabs a[href='" + activeTab + "']");
+                navTab.tab("show");
+            }
+
+            $(".nav-tabs a").on("show.bs.tab", function (e) {
+                var activeTab = $(e.target);
+                var prevTab = $(e.relatedTarget);
+                $(prevTab.attr("href")).removeClass("active");
+                localStorage.setItem("activeTab", activeTab.attr("href"));
+
+                $(".breadcrumb li").last().remove(".active");
+                $(".breadcrumb").append("<li class=\"breadcrumb-item active\">" + activeTab.text() + "</li>");
+
+            });
+
+
+            //Usefulliferefs
+            $(function () {
+                const usefulliferefs_table = $("#usefulliferefs-table").DataTable({
+                    pageLength: 12,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex justify-content-between mb-1'" +
+                        "<'#usefulliferef-table-length.mr-1'><'#usefulliferef-table-search.mr-auto'>" +
+                        "<'#usefulliferef-table-filter.mr-auto'>" +
+                        "<'#usefulliferefs-table-buttons'B><'#usefulliferefs-action-buttons.ml-1'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Useful Life Reviews",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Useful Life Reviews",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Useful Life Reviews",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'assetcategory__categoryid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                            className: "align-center",
+                            width: '10%'
+                        },
+                        {
+                            name: 'assetcategory',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            width: '60%'
+                        },
+                        {
+                            name: 'assetconditionref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            width: '20%'
+                        },
+                        {
+                            name: 'extrayears',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4],
+                            className: "align-center",
+                            width: '10%'
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5],
+                            className: "align-center",
+                            width: '10%',
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-usefulliferef-edit" title="Edit" usefulliferef-id="' + row[0] + '"><i class="ti-pencil"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:usefulliferefs_list_json' %}",
+                        data: function (d) {
+                            d.category = $('#condition-category-filter').val();
+                        }
+                    }
+                });
+
+
+                {#Search#}
+                $("#usefulliferef-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="usefulliferef-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#usefulliferef-key-search").on("keyup", function () {
+                    usefulliferefs_table.search(this.value).draw();
+                });
+
+                {#Pages#}
+                $("#usefulliferef-table-length").html('<select class="form-control" id="usefulliferef-length" data-style="btn-solid" data-width="100px"><option value="12">12</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#usefulliferef-length").on("change", function () {
+                    usefulliferefs_table.page.len(this.value).draw();
+                });
+
+                $("#usefulliferef-table-filter").html('' +
+                    '<div class="form-row">' +
+                    '<select class="form-control" ' +
+                    '   id="condition-category-filter" title="Asset Category" name="assetcategory">' +
+                    '   <option value="">All Categories</option>' +
+                    {% for category in assetcategories %}
+                        '   <option value="{{ category.autoref }}">{{ category.category }}</option>'
+                        +
+                    {% endfor %}
+                    '</select>' +
+                    '</div>');
+
+
+                $("#usefulliferefs-action-buttons").html('' +
+                    '<button id="btn-usefulliferef-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i>Update Useful Life</span>\n' +
+                    '</button>'
+                );
+                $("#btn-usefulliferef-new").hide();
+
+                $('#condition-category-filter').on('change', function () {
+                    var selected_category = $('#condition-category-filter').val();
+                    if (selected_category == '') {
+                        $("#btn-usefulliferef-new").hide();
+                    } else {
+                        $("#btn-usefulliferef-new").show();
+                    }
+                    usefulliferefs_table.draw();
+                });
+
+
+                $("#btn-usefulliferef-new").on("click", function () {
+                    var selected_autoref = $('#condition-category-filter').val();
+                    if (selected_autoref == '') {
+                        toastr.warning('No Category Selected');
+                        return;
+                    }
+
+                    var url = "/global_setup/fixed_assets/usefulliferef/create/" + selected_autoref;
+                    $.get(url, "", function (resp) {
+                        $("#usefulliferefs-table_wrapper").hide();
+                        $("#usefulliferefs-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", "#btn-usefulliferef-save", function () {
+                    const form = $("#usefulliferef-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetcategory: {
+                                required: true,
+                            },
+                            assetconditionref: {
+                                required: true,
+                            },
+                            extrayears: {
+                                required: true,
+                            },
+                        },
+                    });
+
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#usefulliferefs-table_wrapper").show();
+                                    usefulliferefs_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-usefulliferef-view', function () {
+                    var usefulliferef = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/usefulliferef/detail/" + usefulliferef;
+                    $.get(url, "", function (resp) {
+                        $("#usefulliferefs-table_wrapper").hide();
+                        $("#usefulliferefs-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-usefulliferef-edit', function () {
+                    var usefulliferef_id = $(this).attr('usefulliferef-id');
+                    var url = "/global_setup/fixed_assets/usefulliferef/update/" + usefulliferef_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#usefulliferefs-table_wrapper").hide();
+                        $("#usefulliferefs-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#usefulliferef-details").remove();
+                    $("#usefulliferefs-table_wrapper").show();
+                    usefulliferefs_table.draw();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+
+                $(document).on("click", '.btn-usefulliferef-delete', function () {
+                    var usefulliferef = $(this).closest('tr').find('td:eq(2)').text();
+                    var usefulliferef_id = $(this).attr('usefulliferef-id');
+
+                    var url = "/global_setup/fixed_assets/usefulliferef/delete/" + usefulliferef_id;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + usefulliferef + " usefulliferef!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    usefulliferefs_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+
+                $(document).on("click", '#btn-usefulliferef-update', function () {
+                    const form = $("#usefulliferef-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetcategory: {
+                                required: true,
+                            },
+                            assetconditionref: {
+                                required: true,
+                            },
+                            extrayears: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#usefulliferefs-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    usefulliferefs_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#usefulliferefs-table_wrapper").show();
+                    usefulliferefs_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#usefulliferefs-table_wrapper").show();
+                    usefulliferefs_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+            });
+
+            //Sites
+            $(function () {
+                const sites_table = $("#sites-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex justify-content-between mb-1'" +
+                        "<'#sites-table-length.mr-1'><'#sites-table-search.mr-auto'>" +
+                        "<'#sites-table-filter.mr-auto'>" +
+                        "<'#sites-table-buttons'B>" +
+                        "<'#sites-action-buttons.ml-1'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Sites",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Sites",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Sites",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'companyregion',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1]
+                        },
+                        {
+                            name: 'sideid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'sitedesc',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-site-edit" title="Edit" site-id="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-site-delete" title="Delete" site-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:sites_list_json' %}",
+                        data: function (d) {
+                            d.region = $('#sites-region-filter').val();
+                        }
+                    }
+                });
+
+
+                $("#sites-table-filter").html('' +
+                    '<div class="form-row">' +
+                    //'<label class="col-form-label" for="sites-region-filter">NHC Region:</label>' +
+                    '<select class="form-control" ' +
+                    '   id="sites-region-filter" title="NHC Region" name="companyregion">' +
+                    '   <option value="">All Regions</option>' +
+                    {% for region in companyregions %}
+                        '   <option value="{{ region.autoref }}">{{ region.regionname }}</option>'
+                        +
+                    {% endfor %}
+                    '</select>' +
+                    '</div>');
+
+                $('#sites-region-filter').on('change', function () {
+                    sites_table.draw();
+                });
+
+                {#search matches#}
+                $("#sites-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="sites-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>');
+
+                $("#sites-key-search").on("keyup", function () {
+                    sites_table.search(this.value).draw();
+                });
+
+                $("#sites-table-length").html('<select class="form-control" id="sites-length" data-style="btn-solid" data-width="100px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#sites-length").on("change", function () {
+                    sites_table.page.len(this.value).draw();
+                });
+                $("#sites-action-buttons").html('' +
+                    '<button id="btn-site-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Site</span>\n' +
+                    '</button>'
+                );
+
+                $("#btn-site-new").on("click", function () {
+                    var selected_autoref = $('#sites-region-filter').val();
+                    if (selected_autoref == '') {
+                        toastr.warning('No Region Selected');
+                        return;
+                    }
+                    var url = "/global_setup/fixed_assets/site/create/" + selected_autoref;
+                    $.get(url, "", function (resp) {
+                        $("#sites-table_wrapper").hide();
+                        $("#sites-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", "#btn-site-save", function () {
+                    {#$(document).on("click", ".btn-save", function () {#}
+                    const form = $("#site-create-form");
+
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            sitedesc: {
+                                required: true,
+                            },
+                            companyregion: {
+                                required: true,
+                            },
+                        },
+                    });
+
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#sites-table_wrapper").show();
+                                    sites_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+                $(document).on('click', '.btn-site-view', function () {
+                    var site = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/fixed_assets/site/detail/" + site;
+                    $.get(url, "", function (resp) {
+                        $("#sites-table_wrapper").hide();
+                        $("#sites-content").append(resp)
+                    })
+                });
+                $(document).on('click', '.btn-site-edit', function () {
+                    var site = $(this).closest('tr').find('td:eq(0)').text();
+                    var site_id = $(this).attr('site-id');
+                    var url = "/global_setup/fixed_assets/site/update/" + site_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#sites-table_wrapper").hide();
+                        $("#sites-content").append(resp)
+                    })
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#site-details").remove();
+                    $("#sites-table_wrapper").show();
+                    sites_table.draw();
+                });
+                $(document).on("click", '.btn-site-delete', function () {
+                    var site = $(this).closest('tr').find('td:eq(1)').text();
+                    var site_id = $(this).attr('site-id');
+
+                    var url = "/global_setup/fixed_assets/site/delete/" + site_id;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + site + " site!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        cancelButtonText: 'No',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false,
+                        reverseButtons: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    sites_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-site-update', function () {
+                    const form = $("#site-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            sitedesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#sites-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    sites_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#sites-table_wrapper").show();
+                    sites_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#sites-table_wrapper").show();
+                    sites_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+
+            });
+
+            //Sitelocations
+            $(function () {
+                const sitelocations_table = $("#sitelocations-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex justify-content-between mb-1'" +
+                        "<'#sitelocations-table-length.mr-1'><'#sitelocations-table-search.mr-auto'>" +
+                        "<'#sitelocations-table-filter.mr-auto'><'#sitelocations-table-buttons'B><'#sitelocations-action-buttons.ml-1'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Locations",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Locations",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Useful Life Reviews",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'site',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                        },
+                        {
+                            name: 'locationid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                        },
+                        {
+                            name: 'locationdesc',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-sitelocation-edit" title="Edit" sitelocation-id="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-sitelocation-delete" title="Delete" sitelocation-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:sitelocations_list_json' %}",
+                        data: function (d) {
+                            d.site = $('#locations-site-filter').val();
+                        }
+                    }
+                });
+
+
+                {#Pages#}
+                $("#sitelocations-table-length").html('<select class="form-control" id="sitelocations-length" data-style="btn-solid" data-width="100px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#sitelocations-length").on("change", function () {
+                    sitelocations_table.page.len(this.value).draw();
+                });
+
+                {#search matches#}
+                $("#sitelocations-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="sitelocations-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>');
+
+                $("#sitelocations-key-search").on("keyup", function () {
+                    sitelocations_table.search(this.value).draw();
+                });
+
+                {#Filters#}
+
+                $("#sitelocations-table-filter").html('' +
+                    '<div class="form-row">' +
+                    //'<label class="col-form-label" for="locations-site-filter">Asset Site:</label>' +
+                    '<select class="form-control" ' +
+                    '   id="locations-site-filter" title="Asset Site" name="site">' +
+                    '   <option value="">All Sites</option>' +
+                    {% for site in sites %}
+                        '   <option value="{{ site.autoref }}">{{ site.sitedesc }}</option>' +
+                    {% endfor %}
+                    '</select>' +
+                    '</div>');
+
+                $('#locations-site-filter').on('change', function () {
+                    sitelocations_table.draw();
+
+                });
+
+                $("#sitelocations-action-buttons").html('' +
+                    '<button id="btn-sitelocation-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Location</span>\n' +
+                    '</button>'
+                );
+
+
+                $("#btn-sitelocation-new").on("click", function () {
+                    var selected_autoref = $('#locations-site-filter').val();
+                    if (selected_autoref == '') {
+                        toastr.warning('No Site Selected');
+                        return;
+                    }
+                    var url = "/global_setup/fixed_assets/sitelocation/create/" + selected_autoref;
+                    $.get(url, "", function (resp) {
+                        $("#sitelocations-table_wrapper").hide();
+                        $("#sitelocations-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", "#btn-sitelocation-save", function () {
+                    const form = $("#sitelocation-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            locationid: {
+                                required: true,
+                            },
+                            locationdesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#sitelocations-table_wrapper").show();
+                                    sitelocations_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-sitelocation-view', function () {
+                    var sitelocation = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/sitelocation/detail/" + sitelocation;
+                    $.get(url, "", function (resp) {
+                        $("#sitelocations-table_wrapper").hide();
+                        $("#sitelocations-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-sitelocation-edit', function () {
+                    var sitelocation_id = $(this).attr('sitelocation-id');
+                    var url = "/global_setup/fixed_assets/sitelocation/update/" + sitelocation_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#sitelocations-table_wrapper").hide();
+                        $("#sitelocations-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#sitelocation-details").remove();
+                    $("#sitelocations-table_wrapper").show();
+                    sitelocations_table.draw();
+                });
+
+                $(document).on("click", '.btn-sitelocation-delete', function () {
+                    var sitelocation = $(this).closest('tr').find('td:eq(2)').text();
+                    var sitelocation_id = $(this).attr('sitelocation-id');
+
+                    var url = "/global_setup/fixed_assets/sitelocation/delete/" + sitelocation_id;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + sitelocation + " sitelocation!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    sitelocations_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+
+                $(document).on("click", '#btn-sitelocation-update', function () {
+                    const form = $("#sitelocation-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            locationid: {
+                                required: true,
+                            },
+                            locationdesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#sitelocations-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    sitelocations_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#sitelocations-table_wrapper").show();
+                    sitelocations_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#sitelocations-table_wrapper").show();
+                    sitelocations_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+            });
+
+            //Assetcustodians
+            $(function () {
+                const assetcustodians_table = $("#assetcustodians-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#assetcustodian-table-length.mr-1'><'#assetcustodian-table-search.mr-auto'><'#assetcustodians-table-buttons'B><'#assetcustodians-action-buttons.ml-3'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Custodians",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Custodians",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Custodians",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'custodianid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                        },
+                        {
+                            name: 'title',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetcustodian-edit" title="Edit" assetcustodian-id="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-assetcustodian-delete" title="Delete" assetcustodian-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:assetcustodians_list_json' %}",
+                    }
+                });
+
+                {#Pages#}
+                $("#assetcustodian-table-length").html('<select class="form-control" id="assetcustodians-length" data-style="btn-solid" data-width="100px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#assetcustodians-length").on("change", function () {
+                    assetcustodians_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#assetcustodian-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="assetcustodian-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#assetcustodian-key-search").on("keyup", function () {
+                    assetcustodians_table.search(this.value).draw();
+                });
+
+                $("#assetcustodians-action-buttons").html('' +
+                    '<button id="btn-assetcustodian-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Custodian</span>\n' +
+                    '</button>'
+                );
+
+                $("#assetcustodians-key-search").on("keyup", function () {
+                    assetcustodians_table.search(this.value).draw();
+                });
+
+                $("#btn-assetcustodian-new").on("click", function () {
+                    $.get("{% url 'global_setup:fixed_assets:assetcustodian_create' %}", "", function (resp) {
+                        $("#assetcustodians-table_wrapper").hide();
+                        $("#assetcustodians-content").append(resp)
+                    });
+                });
+
+                $(document).on("click", "#btn-assetcustodian-save", function () {
+                    const form = $("#assetcustodian-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            custodianid: {
+                                required: true,
+                            },
+                            title: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#assetcustodians-table_wrapper").show();
+                                    assetcustodians_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    } else {
+                    }
+                });
+
+                $(document).on('click', '.btn-assetcustodian-view', function () {
+                    var assetcustodian = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/assetcustodian/detail/" + assetcustodian;
+                    $.get(url, "", function (resp) {
+                        $("#assetcustodians-table_wrapper").hide();
+                        $("#assetcustodians-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-assetcustodian-edit', function () {
+                    var assetcustodian_id = $(this).attr('assetcustodian-id');
+                    var url = "/global_setup/fixed_assets/assetcustodian/update/" + assetcustodian_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetcustodians-table_wrapper").hide();
+                        $("#assetcustodians-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#assetcustodian-details").remove();
+                    $("#assetcustodians-table_wrapper").show();
+                    assetcustodians_table.draw();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-assetcustodian-delete', function () {
+                    var assetcustodian = $(this).closest('tr').find('td:eq(1)').text();
+                    var assetcustodian_id = $(this).attr('assetcustodian-id');
+
+                    var url = "/global_setup/fixed_assets/assetcustodian/delete/" + assetcustodian_id;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + assetcustodian + " asset custodian!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    assetcustodians_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-assetcustodian-update', function () {
+                    const form = $("#assetcustodian-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            custodianid: {
+                                required: true,
+                            },
+                            title: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#assetcustodians-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    assetcustodians_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#assetcustodians-table_wrapper").show();
+                    assetcustodians_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#assetcustodians-table_wrapper").show();
+                    assetcustodians_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+            });
+
+            //Assetcategorys
+            $(function () {
+                const assetcategorys_table = $("#assetcategorys-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#assetcategory-table-length.mr-1'><'#assetcategory-table-search.mr-auto'><'#assetcategorys-table-buttons'B><'#assetcategorys-action-buttons.ml-3'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Categories",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Categories",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Categories",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'categoryid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'category',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2]
+                        },
+                        {
+                            name: 'lifeyears',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'lifeuom',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4]
+                        },
+                        {
+                            name: 'deprmethod',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5],
+                        },
+                        {
+                            name: 'deprrate',
+                            "render": function (value) {
+                                if (value === '') return "";
+                                value = parseFloat(value)
+                                return addCommas(value.toFixed(2));
+                            },
+                            orderable: true,
+                            searchable: true,
+                            targets: [6],
+                            className: "align-right",
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [7],
+                            className: "align-center",
+                            width: 65,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetcategory-view" title="View" assetcategory-id="' + row[0] + '"><i class="ti-eye"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetcategory-edit" title="Edit" assetcategory-id="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-assetcategory-delete" title="Delete" assetcategory-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:assetcategorys_list_json' %}",
+                    }
+                });
+
+
+                {#Pages#}
+                $("#assetcategory-table-length").html('' +
+                    '<select class="form-control" id="assetcategorys-length" data-style="btn-solid" data-width="100px">' +
+                    '<option value="10">10</option>' +
+                    '<option value="25">25</option>' +
+                    '<option value="50">50</option>' +
+                    '<option value="-1">All</option>' +
+                    '</select>');
+
+                $("#assetcategorys-length").on("change", function () {
+                    assetcategorys_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#assetcategory-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="assetcategory-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#assetcategory-key-search").on("keyup", function () {
+                    assetcategorys_table.search(this.value).draw();
+                });
+
+                $("#assetcategorys-action-buttons").html('' +
+                    '<button id="btn-assetcategory-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Category</span>\n' +
+                    '</button>'
+                );
+
+                $("#btn-assetcategory-new").on("click", function () {
+                    $.get("{% url 'global_setup:fixed_assets:assetcategory_create' %}", "", function (resp) {
+                        $("#assetcategorys-table_wrapper").hide();
+                        $("#assetcategorys-content").append(resp)
+                    });
+                });
+                $(document).on("click", "#btn-assetcategory-save", function () {
+                    const form = $("#assetcategory-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            categoryid: {
+                                required: true,
+                            },
+                            category: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#assetcategorys-table_wrapper").show();
+                                    assetcategorys_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-assetcategory-view', function () {
+                    var assetcategory_id = $(this).attr('assetcategory-id');
+                    var url = "/global_setup/fixed_assets/assetcategory/detail/" + assetcategory_id;
+                    $.get(url, "", function (resp) {
+                        $("#assetcategorys-table_wrapper").hide();
+                        $("#assetcategorys-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-assetcategory-edit', function () {
+                    var assetcategory_id = $(this).attr('assetcategory-id');
+                    var url = "/global_setup/fixed_assets/assetcategory/update/" + assetcategory_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetcategorys-table_wrapper").hide();
+                        $("#assetcategorys-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-detail-close', function () {
+                    $("#assetcategory-details").remove();
+                    $("#assetcategorys-table_wrapper").show();
+                    assetcategorys_table.draw();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-assetcategory-delete', function () {
+                    var assetcategory = $(this).closest('tr').find('td:eq(1)').text();
+                    var assetcategory_id = $(this).attr('assetcategory-id');
+                    var url = "/global_setup/fixed_assets/assetcategory/delete/" + assetcategory_id;
+
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + assetcategory + " assetcategory!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    assetcategorys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-assetcategory-update', function () {
+                    const form = $("#assetcategory-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            categoryid: {
+                                required: true,
+                            },
+                            category: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#assetcategorys-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    assetcategorys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#assetcategorys-table_wrapper").show();
+                    assetcategorys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#assetcategorys-table_wrapper").show();
+                    assetcategorys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+            });
+
+            //Assetsubcategorys
+            $(function () {
+                const assetsubcategorys_table = $("#assetsubcategorys-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex justify-content-between mb-1'" +
+                        "<'#assetsubcategory-table-length.mr-1'><'#assetsubcategory-table-search.mr-auto'>" +
+                        "<'#assetsubcategory-table-filter.mr-1'><'#assetsubcategorys-table-buttons'B><'#assetsubcategorys-action-buttons.ml-1'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Sub Categories",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Sub Categories",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Sub Categories",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'assetcategory__categoryid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'assetcategory__category',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2]
+                        },
+                        {
+                            name: 'subcategoryid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'subcategorydesc',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetsubcategory-edit" title="Edit" assetsubcategory-id="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-assetsubcategory-delete" title="Delete" assetsubcategory-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:assetsubcategorys_list_json' %}",
+                        data: function (d) {
+                            d.category = $('#subcategory-category-filter').val();
+                        }
+                    }
+                });
+
+                {#Pages#}
+                $("#assetsubcategory-table-length").html('' +
+                    '<select class="form-control" id="assetsubcategorys-length" data-style="btn-solid" data-width="100px">' +
+                    '<option value="10">10</option>' +
+                    '<option value="25">25</option>' +
+                    '<option value="50">50</option>' +
+                    '<option value="-1">All</option>' +
+                    '</select>');
+
+                $("#assetsubcategorys-length").on("change", function () {
+                    assetsubcategorys_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#assetsubcategory-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="assetsubcategory-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#assetsubcategory-key-search").on("keyup", function () {
+                    assetsubcategorys_table.search(this.value).draw();
+                });
+
+
+                $("#assetsubcategory-table-filter").html('' +
+                    '<select class="form-control" ' +
+                    '   id="subcategory-category-filter" title="Asset Category" data-style="btn-solid" data-width="150px" name="assetcategory">' +
+                    '   <option value="">All Categories</option>' +
+                    {% for category in assetcategories %}
+                        '   <option value="{{ category.autoref }}">{{ category.category }}</option>'
+                        +
+                    {% endfor %}
+                    '</select>');
+
+                $('#subcategory-category-filter').on('change', function () {
+                    assetsubcategorys_table.draw();
+                });
+
+
+                $("#assetsubcategorys-action-buttons").html('' +
+                    '<button id="btn-assetsubcategory-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Subcategory</span>\n' +
+                    '</button>'
+                );
+
+                $("#btn-assetsubcategory-new").on("click", function () {
+                    var selected_autoref = $('#subcategory-category-filter').val();
+                    if (selected_autoref == '') {
+                        toastr.warning('No Category Selected');
+                        return;
+                    }
+                    var url = "/global_setup/fixed_assets/assetsubcategory/create/" + selected_autoref;
+                    $.get(url, "", function (resp) {
+                        $("#assetsubcategorys-table_wrapper").hide();
+                        $("#assetsubcategorys-content").append(resp)
+                    })
+                });
+
+
+                $(document).on("click", "#btn-assetsubcategory-save", function () {
+                    const form = $("#assetsubcategory-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetcategory: {
+                                required: true,
+                            },
+                            subcategoryid: {
+                                required: true,
+                            },
+                            subcategorydesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#assetsubcategorys-table_wrapper").show();
+                                    assetsubcategorys_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-assetsubcategory-view', function () {
+                    var assetsubcategory = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/assetsubcategory/detail/" + assetsubcategory;
+                    $.get(url, "", function (resp) {
+                        $("#assetsubcategorys-table_wrapper").hide();
+                        $("#assetsubcategorys-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-assetsubcategory-edit', function () {
+                    var assetsubcategory_id = $(this).attr('assetsubcategory-id');
+                    var url = "/global_setup/fixed_assets/assetsubcategory/update/" + assetsubcategory_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetsubcategorys-table_wrapper").hide();
+                        $("#assetsubcategorys-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#assetsubcategory-details").remove();
+                    $("#assetsubcategorys-table_wrapper").show();
+                    assetsubcategorys_table.draw();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-assetsubcategory-delete', function () {
+                    var assetsubcategory = $(this).closest('tr').find('td:eq(2)').text();
+                    var assetsubcategory_id = $(this).attr('assetsubcategory-id');
+
+                    var url = "/global_setup/fixed_assets/assetsubcategory/delete/" + assetsubcategory_id;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + assetsubcategory + " assetsubcategory!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    assetsubcategorys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-assetsubcategory-update', function () {
+                    const form = $("#assetsubcategory-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetcategory: {
+                                required: true,
+                            },
+                            subcategoryid: {
+                                required: true,
+                            },
+                            subcategorydesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#assetsubcategorys-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    assetsubcategorys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#assetsubcategorys-table_wrapper").show();
+                    assetsubcategorys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#assetsubcategorys-table_wrapper").show();
+                    assetsubcategorys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+            });
+
+            //Facilitytypes
+            $(function () {
+                const facilitytypes_table = $("#facilitytypes-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#facilitytype-table-length.mr-1'><'#facilitytype-table-search.mr-auto'><'#facilitytypes-table-buttons'B><'#facilitytypes-action-buttons.ml-3'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Facility Types",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Facility Types",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Useful Life Reviews",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'facilitytype',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-facilitytype-delete" title="Delete" facilitytype-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:facilitytypes_list_json' %}",
+                    }
+                });
+
+                {#Pages#}
+                $("#facilitytype-table-length").html('' +
+                    '<select class="form-control" id="facilitytypes-length" data-style="btn-solid" data-width="100px">' +
+                    '<option value="10">10</option>' +
+                    '<option value="25">25</option>' +
+                    '<option value="50">50</option>' +
+                    '<option value="-1">All</option>' +
+                    '</select>');
+
+                $("#facilitytypes-length").on("change", function () {
+                    facilitytypes_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#facilitytype-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="facilitytype-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#facilitytype-key-search").on("keyup", function () {
+                    facilitytypes_table.search(this.value).draw();
+                });
+
+                $("#facilitytypes-action-buttons").html('' +
+                    '<button id="btn-facilitytype-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Facility Type</span>\n' +
+                    '</button>'
+                );
+
+                $("#facilitytypes-key-search").on("keyup", function () {
+                    facilitytypes_table.search(this.value).draw();
+                });
+                $("#btn-facilitytype-new").on("click", function () {
+                    $.get("{% url 'global_setup:fixed_assets:facilitytype_create' %}", "", function (resp) {
+                        $("#facilitytypes-table_wrapper").hide();
+                        $("#facilitytypes-content").append(resp)
+                    });
+                });
+                $(document).on("click", "#btn-facilitytype-save", function () {
+                    const form = $("#facilitytype-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            facilitytype: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#facilitytypes-table_wrapper").show();
+                                    facilitytypes_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-facilitytype-view', function () {
+                    var facilitytype = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/facilitytype/detail/" + facilitytype;
+                    $.get(url, "", function (resp) {
+                        $("#facilitytypes-table_wrapper").hide();
+                        $("#facilitytypes-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-facilitytype-edit', function () {
+                    var facilitytype_id = $(this).attr('facilitytype-id');
+                    var url = "/global_setup/fixed_assets/facilitytype/update/" + facilitytype_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#facilitytypes-table_wrapper").hide();
+                        $("#facilitytypes-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#facilitytype-details").remove();
+                    $("#facilitytypes-table_wrapper").show();
+                    {#facilitytypes_table.draw();#}
+                    facilitytypes_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-facilitytype-delete', function () {
+                    var facilitytype = $(this).closest('tr').find('td:eq(0)').text();
+                    var facilitytype_id = $(this).attr('facilitytype-id');
+                    var url = "/global_setup/fixed_assets/facilitytype/delete/" + facilitytype_id;
+
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + facilitytype + " facilitytype!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    facilitytypes_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-facilitytype-update', function () {
+                    const form = $("#facilitytype-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            facilitytype: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#facilitytypes-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    facilitytypes_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#facilitytypes-table_wrapper").show();
+                    facilitytypes_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#facilitytypes-table_wrapper").show();
+                    facilitytypes_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+            });
+
+            // Asset Index
+            $(function () {
+                const assetindexs_table = $("#assetindexs-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#assetindex-table-length.mr-1'><'#assetindex-table-search.mr-2'><'#assetindex-table-category-filter.mr-2'><'#assetindex-table-subcategory-filter.mr-auto'><'#assetindexs-table-buttons'B><'#assetindexs-action-buttons.ml-3'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Asset Indices",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Asset Indices",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Asset Indices",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'itemno',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1],
+                            className: "align-center",
+                            //width:'5%'
+                        },
+                        {
+                            name: 'photolink.url',
+                            "render": function (data, type, row) {
+                                return '<img src="/media/' + data + '" style="height:30px;"/>';
+                            },
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            className: "align-center",
+                            //width:'5%',
+                        },
+                        {
+                            name: 'itemdesc',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            //width:'30%'
+                        },
+                        {
+                            name: 'assetcategory',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4],
+                            //width:'25%',
+                        },
+                        {
+                            name: 'subcategoryid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5],
+                            visible: false
+                        },
+                        {
+                            name: 'subcategory',
+                            orderable: true,
+                            searchable: true,
+                            targets: [6],
+                            //width:'10%',
+                        },
+                        {
+                            name: 'hasserialno',
+                            "render": function (data, type, row, meta) {
+                                if (data == "True") {
+                                    return '<a><span class="badge badge-success badge-pill">Yes</span></a>';
+                                    //} else if (data == "Reviewed") {
+                                    //    return '<span class="badge badge-primary badge-pill">' + data + '</span>';
+                                    //} else if (data == "Rejected") {
+                                    //    return '<span class="badge badge-warning badge-pill">' + data + '</span>';
+                                } else {
+                                    return '<span>No</span>';
+                                }
+                            },
+                            orderable: true,
+                            searchable: true,
+                            targets: [7],
+                            className: "align-center",
+                            //width:'5%',
+                        },
+                        {
+                            name: 'status',
+                            orderable: true,
+                            searchable: true,
+                            targets: [8],
+                            //width:'10%',
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [9],
+                            className: "align-center",
+                            width: 60,
+                            //width:'10%',
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetindex-view" title="View" assetindex-ref="' + row[0] + '"><i class="ti-eye"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-assetindex-edit" title="Edit" assetindex-ref="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-assetindex-delete" title="Delete" assetindex-ref="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:assetindexs_list' %}",
+                        data: function (d) {
+                            d.category = $('#assetindex-category-filter').val();
+                            d.subcategory = $('#assetindex-subcategory-filter').val();
+                        }
+                    }
+                });
+
+
+                {#Pages#}
+                $("#assetindex-table-length").html('' +
+                    '<select class="form-control" id="assetindexs-length" data-style="btn-solid" data-width="100px">' +
+                    '<option value="10">10</option>' +
+                    '<option value="25">25</option>' +
+                    '<option value="50">50</option>' +
+                    '<option value="-1">All</option>' +
+                    '</select>');
+
+                $("#assetindexs-length").on("change", function () {
+                    assetindexs_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#assetindex-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="assetindex-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#assetindex-key-search").on("keyup", function () {
+                    assetindexs_table.search(this.value).draw();
+                });
+
+                {#Category filter#}
+                $("#assetindex-table-category-filter").html('' +
+                    '<select class="form-control" ' +
+                    '   id="assetindex-category-filter" title="Asset Category" data-style="btn-solid" data-width="150px" name="assetcategory">' +
+                    '   <option value="">All Categories</option>' +
+                    {% for category in assetcategories %}
+                        '   <option value="{{ category.categoryid }}">{{ category.category }}</option>'
+                        +
+                    {% endfor %}
+                    '</select>');
+
+
+                {#SubCategory filter#}
+                $("#assetindex-table-subcategory-filter").html('' +
+                    '<select class="form-control" ' +
+                    '   id="assetindex-subcategory-filter" title="Asset Subcategory" data-style="btn-solid" data-width="150px" name="subcategoryid">' +
+                    '   <option value="">All Subcategories</option>' +
+                    {% for subcategory in assetsubcategories %}
+                        '   <option value="{{ subcategory.subcategoryid }}">{{ subcategory.subcategorydesc }}</option>'
+                        +
+                    {% endfor %}
+                    '</select>');
+
+                $('#assetindex-subcategory-filter').on('change', function () {
+                    assetindexs_table.draw();
+                });
+
+
+                {# - save new assetindex button click #}
+                $(document).on("click", "#btn-assetindex-save", function () {
+                    var form = $("#assetindex-create-form");
+
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            vehiclesid: {
+                                required: true,
+                            },
+
+                        },
+                    });
+
+                    if (form.valid() === true) {
+                        const formData = new FormData(document.getElementById('assetindex-create-form'));
+                        const url = form.attr("action");
+
+                        formData.append('doc', $($('input[name=photolink]'))[0].files[0])
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            cache: false,
+                            contentType: false,
+                            processData: false,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#assetindexs-table_wrapper").show();
+                                    assetindexs_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+
+                $("#assetindexs-action-buttons").html('' +
+                    '<button id="btn-assetindex-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Asset Index</span>\n' +
+                    '</button>'
+                );
+
+                $('#assetindex-category-filter').on('change', function () {
+                    var category_id = $('#assetindex-category-filter').val();
+                    var form_context = {
+                        "category_id": category_id,
+                        "object_name": 'assetindex',
+                        "filterby": 'id'
+                    };
+                    $.get("{% url 'fixed_assets:assetsubcategory_dropdown' %}", form_context, function (data) {
+                        $('select#assetindex-subcategory-filter').html(data);
+                    })
+                    assetindexs_table.draw();
+                });
+
+                $("#btn-assetindex-new").on("click", function () {
+                    var category = $('#assetindex-category-filter').val();
+                    var subcategory = $('#assetindex-subcategory-filter').val();
+
+                    var form_context = {
+                        "category": category,
+                        "subcategory": subcategory
+                    };
+                    $.get("{% url 'global_setup:fixed_assets:assetindex_create' %}", form_context, function (resp) {
+                        $("#assetindexs-table_wrapper").hide();
+                        $("#assetindexs-content").append(resp);
+                    })
+                });
+
+
+                $(document).on('click', '.btn-assetindex-edit', function () {
+                    var assetindex_ref = $(this).attr('assetindex-ref');
+                    var url = "/global_setup/fixed_assets/assetindex/update/" + assetindex_ref;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetindexs-table_wrapper").hide();
+                        $("#assetindexs-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-assetindex-delete', function () {
+                    var assetindex = $(this).closest('tr').find('td:eq(1)').text();
+                    var assetindex_ref = $(this).attr('assetindex-ref');
+                    var url = "/global_setup/fixed_assets/assetindex/delete/" + assetindex_ref;
+
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + assetindex + " asset category!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    assetindexs_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+
+                {# - update selected record#}
+                $(document).on("click", '#btn-assetindex-update', function () {
+                    const form = $("#assetindex-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {},
+                    });
+                    if (form.valid() === true) {
+                        const formData = new FormData(document.getElementById('assetindex-update-form'));
+                        const url = form.attr("action");
+
+                        formData.append('doc', $($('input[name=photolink]'))[0].files[0])
+
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            cache: false,
+                            contentType: false,
+                            processData: false,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#assetindexs-table_wrapper").show();
+                                    assetindexs_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#assetindexs-table_wrapper").show();
+                    assetindexs_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#assetindexs-table_wrapper").show();
+                    assetindexs_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+
+                $(document).on('click', '.btn-assetindex-view', function () {
+                    var assetindex_ref = $(this).attr('assetindex-ref');
+                    const url = "/global_setup/fixed_assets/assetindex/detail/" + assetindex_ref;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetindexs-table_wrapper").hide();
+                        $("#assetindexs-content").append(resp)
+                    })
+                });
+
+                {# - close detail form #}
+                $(document).on("click", ".btn-detail-close", function () {
+                    $("#assetindex-details").remove();
+                    $("#assetindexs-table_wrapper").show();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                    assetindexs_table.draw();
+                });
+
+            });
+
+            //Sitefacilitys
+            $(function () {
+                const sitefacilitys_table = $("#sitefacilitys-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex justify-content-between'" +
+                        "<'#sitefacility-table-length.mr-1'>" +
+                        "<'#sitefacility-table-search.mr-auto'>" +
+                        "<'#sitefacility-table-site-filter.mr-1'>" +
+                        "<'#sitefacility-table-location-filter.mr-1'>" +
+                        "<'#sitefacilitys-table-buttons.mr-auto'B><'#sitefacilitys-action-buttons.ml-1'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Facilities",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Facilities",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Useful Life Reviews",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'site',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1]
+                        },
+                        {
+                            name: 'sitelocation',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2]
+                        },
+                        {
+                            name: 'facilityid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [3],
+                            className: "align-center",
+                        },
+                        {
+                            name: 'facilitydesc',
+                            orderable: true,
+                            searchable: true,
+                            targets: [4]
+                        },
+                        {
+                            name: 'assetlocationid',
+                            orderable: true,
+                            searchable: true,
+                            targets: [5],
+                        },
+                        {
+                            name: 'assetcustodian',
+                            orderable: true,
+                            searchable: true,
+                            targets: [6]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [7],
+                            className: "align-center",
+                            width: 65,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-sitefacility-view" title="View" sitefacility-ref="' + row[0] + '"><i class="ti-eye"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-blue btn-sitefacility-edit" title="Edit" sitefacility-ref="' + row[0] + '"><i class="ti-pencil"></i></button>\n' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-sitefacility-delete" title="Delete" sitefacility-ref="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:sitefacilitys_list_json' %}",
+                        data: function (d) {
+                            d.site = $('#sitefacility-site-filter').val();
+                            d.location = $('#sitefacility-location-filter').val();
+                        }
+                    }
+                });
+
+                {#Pages#}
+                $("#sitefacility-table-length").html('<select class="form-control" id="sitefacilitys-length" data-style="btn-solid" data-width="100px"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="-1">All</option></select>');
+                $("#sitefacilitys-length").on("change", function () {
+                    sitefacilitys_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#sitefacility-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="sitefacilitys-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#sitefacilitys-key-search").on("keyup", function () {
+                    sitefacilitys_table.search(this.value).draw();
+                });
+
+                {#Filter - Location#}
+                $("#sitefacility-table-location-filter").html('' +
+                    '<select class="form-control" ' +
+                    '   id="sitefacility-location-filter" title="Site Location" name="locationid">' +
+                    '   <option value="">All Locations</option>' +
+                    {% for location in sitelocations %}
+                        '   <option value="{{ location.locationid }}">{{ location.locationdesc }}</option>' +
+                    {% endfor %}
+                    '</select>');
+
+                {#Filter - Site #}
+                $("#sitefacility-table-site-filter").html('' +
+                    '<select class="form-control" ' +
+                    '   id="sitefacility-site-filter" title="Asset Site" name="site">' +
+                    '   <option value="">All Sites</option>' +
+                    {% for site in sites %}
+                        '   <option value="{{ site.autoref }}">{{ site.sitedesc }}</option>' +
+                    {% endfor %}
+                    '</select>');
+
+                $('#sitefacility-site-filter').on('change', function () {
+                    var site_id = $('#sitefacility-site-filter').val();
+                    var form_context = {
+                        "site": site_id,
+                        "object_name": 'sitefacility',
+                        "filterby": 'autoref'
+                    };
+                    $.get("{% url 'fixed_assets:sitelocation_dropdown' %}", form_context, function (data) {
+                        $('select#sitefacility-location-filter').html(data);
+                    })
+
+                    sitefacilitys_table.draw();
+                });
+
+
+                $('#sitefacility-location-filter').on('change', function () {
+                    sitefacilitys_table.draw();
+                });
+
+                {#Action buttons#}
+                $("#sitefacilitys-action-buttons").html('' +
+                    '<button id="btn-sitefacility-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Facility</span>\n' +
+                    '</button>'
+                );
+
+                //filter by site and location ....PENDING
+                $("#btn-sitefacility-new").on("click", function () {
+                        var site_autoref = $('#sitefacility-site-filter').val();
+                        if (site_autoref == '') {
+                            toastr.warning('No Site Selected');
+                            return;
+                        }
+                        var location_autoref = $('#sitefacility-location-filter').val();
+
+                        var form_context = {
+                            'location_ref': location_autoref,
+                            'site_ref': site_autoref
+                        };
+
+                        var url = "/global_setup/fixed_assets/sitefacility/create/" + location_autoref;
+                        $.get(url, form_context, function (resp) {
+                            $("#sitefacilitys-table_wrapper").hide();
+                            $("#sitefacilitys-content").append(resp)
+                        })
+                    }
+                );
+
+                $(document).on("click", "#btn-sitefacility-save", function () {
+                    const form = $("#sitefacility-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            locationid: {
+                                required: true,
+                            },
+                            locationdesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#sitefacilitys-table_wrapper").show();
+                                    sitefacilitys_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-sitefacility-view', function () {
+                    var sitefacility_id = $(this).attr('sitefacility-ref');
+                    var url = "/global_setup/fixed_assets/sitefacility/detail/" + sitefacility_id;
+                    $.get(url, "", function (resp) {
+                        $("#sitefacilitys-table_wrapper").hide();
+                        $("#sitefacilitys-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-sitefacility-edit', function () {
+                    var sitefacility_ref = $(this).attr('sitefacility-ref');
+                    var url = "/global_setup/fixed_assets/sitefacility/update/" + sitefacility_ref;
+
+                    $.get(url, "", function (resp) {
+                        $("#sitefacilitys-table_wrapper").hide();
+                        $("#sitefacilitys-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-detail-close', function () {
+                    $("#sitefacility-details").remove();
+                    $("#sitefacilitys-table_wrapper").show();
+                    sitefacilitys_table.draw();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+
+                $(document).on("click", '.btn-sitefacility-delete', function () {
+                    var sitefacility = $(this).closest('tr').find('td:eq(0)').text();
+                    var sitefacility_ref = $(this).attr('sitefacility-ref');
+
+                    var url = "/global_setup/fixed_assets/sitefacility/delete/" + sitefacility_ref;
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + sitefacility + " sitefacility!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    sitefacilitys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+
+                $(document).on("click", '#btn-sitefacility-update', function () {
+                    const form = $("#sitefacility-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            site: {
+                                required: true,
+                            },
+                            locationid: {
+                                required: true,
+                            },
+                            locationdesc: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#sitefacilitys-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    sitefacilitys_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#sitefacilitys-table_wrapper").show();
+                    sitefacilitys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#sitefacilitys-table_wrapper").show();
+                    sitefacilitys_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+            });
+
+
+            //Assetmodels
+            $(function () {
+                const assetmodels_table = $("#assetmodels-table").DataTable({
+                    pageLength: 30,
+                    fixedHeader: false,
+                    responsive: false,
+                    autoWidth: false,
+                    dom: "<'d-flex mb-1'<'#assetmodel-table-length.mr-1'><'#assetmodel-table-search.mr-auto'><'#assetmodels-table-buttons'B><'#assetmodels-action-buttons.ml-3'>>" +
+                        "<'d-flex'tr>" +
+                        "<'d-flex justify-content-between'ip>",
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '',
+                            className: 'btn btn-blue fa fa-copy fa-1x',
+                            titleAttr: 'Copy',
+                            title: "Asset model",
+                        },
+                        {
+                            extend: 'excel',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-excel-o',
+                            titleAttr: 'Excel',
+                            title: "Asset model",
+                        },
+                        {
+                            extend: 'pdf',
+                            text: '',
+                            className: 'btn btn-blue fa fa-file-pdf-o fa-1x',
+                            titleAttr: 'PDF',
+                            title: "Asset model",
+                            exportOptions: {
+                                columns: [1, 2, 3, 4, 5, 6, 7, 8]
+                            },
+                        }
+
+                    ],  // To retain select picker on table drawing
+                    drawCallback: function (settings) {
+                        $('.select-picker').selectpicker();
+                    },
+                    processing: false,
+                    serverSide: true,
+                    columnDefs: [
+                        {
+                            name: 'autoref',
+                            orderable: true,
+                            searchable: true,
+                            targets: [0],
+                            visible: false
+                        },
+                        {
+                            name: 'model',
+                            orderable: true,
+                            searchable: true,
+                            targets: [1]
+                        },
+                        {
+                            name: 'options',
+                            orderable: true,
+                            searchable: true,
+                            targets: [2],
+                            className: "align-center",
+                            width: 60,
+                            render: function (data, type, row) {
+                                return '' +
+                                    '<button class="font-11 btn btn-sm btn-outline-danger btn-assetmodel-delete" title="Delete" assetmodel-id="' + row[0] + '"><i class="ti-trash"></i></button>';
+                            },
+                        }
+                    ],
+
+                    ajax: {
+                        url: "{% url 'global_setup:fixed_assets:assetmodels_list_json' %}",
+                    }
+                });
+
+                {#Pages#}
+                $("#assetmodel-table-length").html('' +
+                    '<select class="form-control" id="assetmodels-length" data-style="btn-solid" data-width="100px">' +
+                    '<option value="10">10</option>' +
+                    '<option value="25">25</option>' +
+                    '<option value="50">50</option>' +
+                    '<option value="-1">All</option>' +
+                    '</select>');
+
+                $("#assetmodels-length").on("change", function () {
+                    assetmodels_table.page.len(this.value).draw();
+                });
+
+                {#Search#}
+                $("#assetmodel-table-search").html('' +
+                    '<div class="input-group-icon input-group-icon-left mr-3">\n' +
+                    '   <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>\n' +
+                    '   <input class="form-control" id="assetmodel-key-search"\n' +
+                    '       type="text" placeholder="Search...">\n' +
+                    '</div>'
+                );
+
+                $("#assetmodel-key-search").on("keyup", function () {
+                    assetmodels_table.search(this.value).draw();
+                });
+
+                $("#assetmodels-action-buttons").html('' +
+                    '<button id="btn-assetmodel-new" class="btn btn-outline-blue">\n' +
+                    '   <span class="btn-icon"><i class="fa fa-plus"></i> Add Model</span>\n' +
+                    '</button>'
+                );
+
+                $("#assetmodels-key-search").on("keyup", function () {
+                    assetmodels_table.search(this.value).draw();
+                });
+                $("#btn-assetmodel-new").on("click", function () {
+                    $.get("{% url 'global_setup:fixed_assets:assetmodel_create' %}", "", function (resp) {
+                        $("#assetmodels-table_wrapper").hide();
+                        $("#assetmodels-content").append(resp)
+                    });
+                });
+                $(document).on("click", "#btn-assetmodel-save", function () {
+                    const form = $("#assetmodel-create-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetmodel: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        const formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#create-form").remove();
+                                    $("#assetmodels-table_wrapper").show();
+                                    assetmodels_table.ajax.reload();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+
+                        });
+                    }
+                });
+
+                $(document).on('click', '.btn-assetmodel-view', function () {
+                    var assetmodel = $(this).closest('tr').find('td:eq(0)').text();
+                    var url = "/global_setup/fixed_assets/assetmodel/detail/" + assetmodel;
+                    $.get(url, "", function (resp) {
+                        $("#assetmodels-table_wrapper").hide();
+                        $("#assetmodels-content").append(resp)
+                    })
+                });
+
+                $(document).on('click', '.btn-assetmodel-edit', function () {
+                    var assetmodel_id = $(this).attr('assetmodel-id');
+                    var url = "/global_setup/fixed_assets/assetmodel/update/" + assetmodel_id;
+
+                    $.get(url, "", function (resp) {
+                        $("#assetmodels-table_wrapper").hide();
+                        $("#assetmodels-content").append(resp)
+                    })
+                });
+
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#assetmodel-details").remove();
+                    $("#assetmodels-table_wrapper").show();
+                    {#assetmodels_table.draw();#}
+                    assetmodels_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+
+                });
+                $(document).on("click", '.btn-assetmodel-delete', function () {
+                    var assetmodel = $(this).closest('tr').find('td:eq(0)').text();
+                    var assetmodel_id = $(this).attr('assetmodel-id');
+                    var url = "/global_setup/fixed_assets/assetmodel/delete/" + assetmodel_id;
+
+                    swal({
+                        title: "Are you sure?",
+                        text: "You are about to delete " + assetmodel + " assetmodel!",
+                        type: 'warning',
+                        showCancelButton: true,
+                        cancelButtonClass: 'btn-blue',
+                        confirmButtonClass: 'btn-danger',
+                        confirmButtonText: 'Yes, delete it!',
+                        closeOnConfirm: true,
+                        closeOnCancel: true,
+                        closeOnClickOutside: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false
+                    }, function (isConfirm) {
+                        if (isConfirm) {
+                            $.get(url, "", function (response) {
+                                if (response.success) {
+                                    assetmodels_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            });
+                        }
+                    });
+                });
+                $(document).on("click", '#btn-assetmodel-update', function () {
+                    const form = $("#assetmodel-update-form");
+                    form.validate({
+                        ignore: ":hidden:not(.validate)",
+                        errorElement: 'span',
+                        errorClass: 'help-block',
+                        highlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').addClass("has-error");
+                        },
+                        unhighlight: function (element, errorClass, validClass) {
+                            $(element).closest('.form-group').removeClass("has-error");
+                        },
+                        rules: {
+                            assetmodel: {
+                                required: true,
+                            },
+                        },
+                    });
+                    if (form.valid() === true) {
+                        var formData = form.serializeArray();
+                        const url = form.attr("action");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            data: formData,
+                            success: function (response) {
+                                if (response.success) {
+                                    $("#update-form").remove();
+                                    $("#assetmodels-table_wrapper").show();
+                                    $(".table-nav").closest(".nav-tabs").parent().show();
+                                    assetmodels_table.ajax.reload();
+                                    toastr.success(response.success);
+                                } else if (response.error) {
+                                    toastr.error(response.error);
+                                }
+                            },
+                        });
+                    }
+                });
+                $(document).on("click", '.btn-create-close', function () {
+                    $("#create-form").remove();
+                    $("#assetmodels-table_wrapper").show();
+                    assetmodels_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+                $(document).on("click", '.btn-update-close', function () {
+                    $("#update-form").remove();
+                    $("#assetmodels-table_wrapper").show();
+                    assetmodels_table.ajax.reload();
+                    $(".table-nav").closest(".nav-tabs").parent().show();
+                });
+            });
+
+        });
+
+        /*
+    $('#sitefacility-location-filter').select2({
+        minimumResultsForSearch: 6
+    });*/
+
+        toastr.options = {
+            "positionClass": "toast-top-right",
+            "preventDuplicates": true,
+            "onclick": null,
+            "showDuration": 300, //do not work
+            "hideDuration": 300,//do not work
+        }
+        $('.select2').select2({
+            minimumResultsForSearch: 6
+        });
+
+        function addCommas(nStr) {
+            nStr += '';
+            x = nStr.split('.');
+            x1 = x[0];
+            x2 = x.length > 1 ? '.' + x[1] : '';
+            var rgx = /(\d+)(\d{3})/;
+            while (rgx.test(x1)) {
+                x1 = x1.replace(rgx, '$1' + ',' + '$2');
+            }
+            return x1 + x2;
+        }
+
+        function numbersonly(e, value, maxvalue) {
+            var unicode = e.charCode ? e.charCode : e.keyCode
+            if (unicode != 8 && unicode != 46 && unicode != 9 && unicode != 44) { //if the key isn't the backspace key (which we should allow)
+                if (unicode < 48 || unicode > 57 || value > maxvalue) //if not a number
+                    return false //disable key press
+            }
+        }
+
+        function updateTextView(_obj) {
+            var num = getNumber(_obj.val());
+            if (num == 0) {
+                _obj.val('');
+            } else {
+                _obj.val(num.toLocaleString());
+            }
+        }
+
+        function getNumber(_str) {
+            var arr = _str.split('');
+            var out = new Array();
+            for (var cnt = 0; cnt < arr.length; cnt++) {
+                if (isNaN(arr[cnt]) == false) {
+                    out.push(arr[cnt]);
+                }
+            }
+            return Number(out.join(''));
+        }
+
+        $(document).ready(function () {
+            $('.add_comma_separator').on('keyup', function () {
+                updateTextView($(this));
+            });
+        });
+
+    </script>
+{% endblock %}

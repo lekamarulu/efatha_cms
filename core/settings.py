@@ -31,7 +31,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
-    # default django apps...
+    # default django ..
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -44,9 +44,23 @@ INSTALLED_APPS = [
     'corsheaders',
     'drf_spectacular',
     'drf_spectacular_sidecar',
+    'crispy_forms',
+    'crispy_bootstrap4',
 
     # your app
     'api',
+    'main',
+    'membership',
+    'finance',
+    'asset',
+
+    # Global Setup
+    'global_setup',
+    'global_setup.lookup',
+    'global_setup.membership',
+    'global_setup.finance',
+    'global_setup.assets',
+
 ]
 
 MIDDLEWARE = [
@@ -61,21 +75,53 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'core.urls'
+CRISPY_TEMPLATE_PACK = 'bootstrap4'
+# CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+# CRISPY_TEMPLATE_PACK = "bootstrap5"
+
+# TEMPLATES = [
+#     {
+#         'BACKEND': 'django.template.backends.django.DjangoTemplates',
+#         'DIRS': [],
+#         'APP_DIRS': True,
+#         'OPTIONS': {
+#             'context_processors': [
+#                 'django.template.context_processors.request',
+#                 'django.contrib.auth.context_processors.auth',
+#                 'django.contrib.messages.context_processors.messages',
+#             ],
+#         },
+#     },
+# ]
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            os.path.join(BASE_DIR, 'templates'),
+            os.path.join(BASE_DIR, 'membership/templates'),
+            os.path.join(BASE_DIR, 'finance/templates'),
+            # os.path.join(BASE_DIR, 'dg_dashboard/templates'),
+            os.path.join(BASE_DIR, 'asset/templates'),
+            os.path.join(BASE_DIR, 'global_setup/templates'),
+
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.template.context_processors.media',
+                'django.template.context_processors.static',
+                # 'pmis.context_processor.pmis',
             ],
         },
     },
 ]
+
+
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
@@ -90,7 +136,7 @@ DATABASES = {
         'USER': os.environ.get('DB_USER', 'postgres'),
         'PASSWORD': os.environ.get('DB_PASS', 'admin'),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
-        'PORT': os.environ.get('DB_PORT', '5432'),
+        'PORT': os.environ.get('DB_PORT', '5430'),
         'OPTIONS': {
             # 'options': '-c search_path=accounting'
             'options': '-c search_path=lookup,membership,assets,accounting,public'
@@ -134,7 +180,40 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+
+
+
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10240
+
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "static")
+]
+
+STATICFILES_FINDER = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+    'djangobower.finders.BowerFinder',
+]
+BOWER_COMPONENTS_ROOT = os.path.join(BASE_DIR, 'static/')
+
+BOWER_INSTALLED_APPS = (
+    'ion-rangeslider#2.3.1',
+    'jquery#3.6.0',
+    'bootstrap#4.6.0',
+)
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+LOGIN_URL = '/auth/login/'
+LOGIN_REDIRECT_URL = '/switchboard/'
+LOGOUT_REDIRECT_URL = '/auth/login/'
+
+CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -175,6 +254,13 @@ SPECTACULAR_SETTINGS = {
 #     ]
 # }
 
+# CORS_ALLOWED_ORIGINS = [
+#     'http://localhost:3000',
+# ]
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 ]
+
+# Development only
+CORS_ALLOW_ALL_ORIGINS = True

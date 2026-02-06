@@ -1,0 +1,88 @@
+{% load static %}
+{% load crispy_forms_tags %}
+<link href="{% static 'css/edit_item.css' %}" rel="stylesheet"/>
+
+<div id="update-form">
+    <div class="form-content">
+        <div class="form-header">
+            {#            <h5 class="form-title">Edit Building</h5>#}
+            <h5 class="form-title">Edit {{ formname }}</h5>
+            <button type="button"
+                    class="btn btn-danger btn-update-close"
+                    aria-label="Close">
+
+                <span aria-hidden="true">x</span>
+
+            </button>
+        </div>
+
+        <div class="form-body">
+            {% crispy form %}
+        </div>
+    </div>
+</div>
+
+<script>
+    $("#projectid_tzs").on("change", function () {
+        var project_id = $(this).val();
+        var object_name = "{{objectname}}";
+
+        var form_context = {
+            "projectid": project_id,
+            "object_name": "{{objectname}}"
+        };
+
+        $.get("{% url 'global_setup:pmis:costcentre_dropdown_list' %}", form_context, function (data) {
+            $("#id_centreidtzs").html(data);
+        })
+    });
+
+    $("#projectid_usd").on("change", function () {
+        var project_id = $(this).val();
+        var object_name = "{{objectname}}";
+
+        var form_context = {
+            "projectid": project_id,
+            "object_name": "{{objectname}}"
+        };
+
+        $.get("{% url 'global_setup:pmis:costcentre_dropdown_list' %}", form_context, function (data) {
+            $("#id_centreidusd").html(data);
+        })
+    });
+
+    $(".property-nav").closest(".nav-tabs").parent().hide();
+    $('.select2').select2({
+        minimumResultsForSearch: 6
+    });
+    $(".datepicker").datepicker({
+        autoclose: true
+    });
+
+    $("#id_billingprojectid").on("change", function () {
+        var project_id = $(this).val();
+        var object_name = "{{objectname}}";
+        var form_context = {
+            "projectid": project_id,
+            "object_name": "{{objectname}}"
+        };
+
+        $.get("{% url 'global_setup:pmis:costcentre_dropdown_list' %}", form_context, function (data) {
+            $("#id_billingcentreid").html(data);
+        })
+    });
+
+    $("#id_forexbillingprojectid").on("change", function () {
+        var project_id = $(this).val();
+        var object_name = "{{objectname}}";
+
+        var form_context = {
+            "projectid": project_id,
+            "object_name": "{{objectname}}"
+        };
+
+        $.get("{% url 'global_setup:pmis:costcentre_dropdown_list' %}", form_context, function (data) {
+            $("#id_forexbillingcentreid").html(data);
+        })
+    });
+</script>

@@ -1,0 +1,4 @@
+<option value="">---------</option>
+{% for sitelocation in sitelocations %}
+    <option value="{{ sitelocation.locationid }}">{{ sitelocation.locationdesc }}</option>
+{% endfor %}
