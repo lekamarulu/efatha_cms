@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Member Details" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{{ member.full_name }}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{{ member.member_ref }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'membership:member-edit' member.pk %}" class="rounded-lg border border-amber-500 px-3 py-2 text-sm text-amber-600">{% trans "Edit" %}</a>
+      <a href="{% url 'membership:member-list' %}" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Back" %}</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs uppercase text-gray-500">{% trans "Email" %}</p><p class="mt-1 text-sm text-gray-800 dark:text-white">{{ member.email|default:'-' }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs uppercase text-gray-500">{% trans "Phone" %}</p><p class="mt-1 text-sm text-gray-800 dark:text-white">{{ member.phone_number|default:'-' }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs uppercase text-gray-500">{% trans "Gender" %}</p><p class="mt-1 text-sm text-gray-800 dark:text-white">{{ member.gender|default:'-' }}</p></div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="mb-3 flex items-center justify-between"><h2 class="font-semibold text-gray-800 dark:text-white">{% trans "Branch Assignments" %}</h2><a href="{% url 'membership:member-branch-create' member.pk %}" class="text-sm text-brand-600 hover:underline">{% trans "Add" %}</a></div>
+      <ul class="space-y-2 text-sm">
+      {% for item in branches %}<li class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">{{ item.branch.name_lang1|default:item.branch_ref }} ({{ item.start_date }})</li>{% empty %}<li class="text-gray-500">{% trans "No branch assignment." %}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="mb-3 flex items-center justify-between"><h2 class="font-semibold text-gray-800 dark:text-white">{% trans "Education" %}</h2><a href="{% url 'membership:member-education-create' member.pk %}" class="text-sm text-brand-600 hover:underline">{% trans "Add" %}</a></div>
+      <ul class="space-y-2 text-sm">
+      {% for item in educations %}<li class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">{{ item.education_level.name_lang1 }} - {{ item.institution.name_lang1 }}</li>{% empty %}<li class="text-gray-500">{% trans "No education records." %}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="mb-3 flex items-center justify-between"><h2 class="font-semibold text-gray-800 dark:text-white">{% trans "Occupation" %}</h2><a href="{% url 'membership:member-occupation-create' member.pk %}" class="text-sm text-brand-600 hover:underline">{% trans "Add" %}</a></div>
+      <ul class="space-y-2 text-sm">
+      {% for item in occupations %}<li class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">{{ item.occupation_type.name_lang1 }}{% if item.company_name %} - {{ item.company_name }}{% endif %}</li>{% empty %}<li class="text-gray-500">{% trans "No occupation records." %}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <h2 class="mb-3 font-semibold text-gray-800 dark:text-white">{% trans "Ministry and Positions" %}</h2>
+      <ul class="space-y-2 text-sm">
+      {% for item in ministries %}<li class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">{% trans "Ministry" %}: {{ item.ministry.name_lang1 }}</li>{% endfor %}
+      {% for item in positions %}<li class="rounded-lg border border-gray-200 p-3 dark:border-gray-800">{% trans "Position" %}: {{ item.position.name_lang1 }}</li>{% endfor %}
+      {% if not ministries and not positions %}<li class="text-gray-500">{% trans "No ministry/position records." %}</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

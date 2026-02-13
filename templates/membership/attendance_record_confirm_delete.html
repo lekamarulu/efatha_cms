@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Delete Attendance Record" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="max-w-xl rounded-2xl border border-red-200 bg-white p-6 dark:border-red-800 dark:bg-white/[0.03]">
+  <h1 class="text-xl font-semibold text-gray-800 dark:text-white">{% trans "Delete Attendance Record" %}</h1>
+  <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+    {% blocktrans with member=object.member.full_name service=object.service.get_service_type_display date=object.service.service_date %}Are you sure you want to delete attendance for {{ member }} in {{ service }} on {{ date }}?{% endblocktrans %}
+  </p>
+  <form method="post" class="mt-5 flex gap-2">
+    {% csrf_token %}
+    <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">{% trans "Delete" %}</button>
+    <a href="{% url 'membership:attendance-service-detail' object.service.id %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

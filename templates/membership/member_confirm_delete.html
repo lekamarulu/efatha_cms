@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Delete Member" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="max-w-xl rounded-2xl border border-red-200 bg-white p-6 dark:border-red-800 dark:bg-white/[0.03]">
+  <h1 class="text-xl font-semibold text-gray-800 dark:text-white">{% trans "Delete Member" %}</h1>
+  <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">{% blocktrans with name=object.full_name %}Are you sure you want to delete {{ name }}?{% endblocktrans %}</p>
+  <form method="post" class="mt-5 flex gap-2">
+    {% csrf_token %}
+    <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">{% trans "Delete" %}</button>
+    <a href="{% url 'membership:member-list' %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Members" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Members" %}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{% trans "Manage church member records." %}</p>
+    </div>
+    <a href="{% url 'membership:member-create' %}" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">{% trans "Add Member" %}</a>
+  </div>
+
+  <form method="get" class="flex gap-2">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="{% trans 'Search members...' %}" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+    <button type="submit" class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium dark:border-gray-700 dark:text-white">{% trans "Search" %}</button>
+  </form>
+
+  <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/50">
+          <tr>
+            <th class="px-4 py-3 text-left">{% trans "Ref" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Full Name" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Gender" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Phone" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Email" %}</th>
+            <th class="px-4 py-3 text-right">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in members %}
+          <tr class="border-t border-gray-200 dark:border-gray-800">
+            <td class="px-4 py-3">{{ member.member_ref }}</td>
+            <td class="px-4 py-3 font-medium text-gray-800 dark:text-white">{{ member.full_name }}</td>
+            <td class="px-4 py-3">{{ member.gender|default:"-" }}</td>
+            <td class="px-4 py-3">{{ member.phone_number|default:"-" }}</td>
+            <td class="px-4 py-3">{{ member.email|default:"-" }}</td>
+            <td class="px-4 py-3 text-right">
+              <a href="{% url 'membership:member-detail' member.pk %}" class="text-brand-600 hover:underline">{% trans "View" %}</a>
+              <a href="{% url 'membership:member-edit' member.pk %}" class="ml-3 text-amber-600 hover:underline">{% trans "Edit" %}</a>
+              <a href="{% url 'membership:member-delete' member.pk %}" class="ml-3 text-red-600 hover:underline">{% trans "Delete" %}</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{% trans "No members found." %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if is_paginated %}
+  <div class="flex items-center justify-between text-sm">
+    <span class="text-gray-500 dark:text-gray-400">{% blocktrans %}Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}{% endblocktrans %}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a class="rounded border px-3 py-1.5 dark:border-gray-700" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">{% trans "Previous" %}</a>{% endif %}
+      {% if page_obj.has_next %}<a class="rounded border px-3 py-1.5 dark:border-gray-700" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">{% trans "Next" %}</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

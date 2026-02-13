@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "User Roles" %} | {{ block.super }}{% endblock %}
+{% block page_name %}users{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+  <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+    <h1 class="mb-1 text-xl font-semibold text-gray-800 dark:text-white">{% trans "Manage Roles" %}</h1>
+    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ object.get_full_name|default:object.email }}</p>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      {% for field in form %}
+      <div><label class="mb-1.5 block text-sm">{{ field.label }}</label>{{ field }}{% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors|join:', ' }}</p>{% endif %}</div>
+      {% endfor %}
+      <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm text-white">{% trans "Assign Role" %}</button>
+    </form>
+  </div>
+
+  <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+    <h2 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">{% trans "Current Assignments" %}</h2>
+    <div class="space-y-3">
+      {% for assignment in assignments %}
+      <div class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+        <div class="font-medium text-gray-800 dark:text-white">{{ assignment.role.display_name }}</div>
+        <div class="text-sm text-gray-500">{% trans "Branch" %}: {{ assignment.branch.name_lang1|default:'All' }}</div>
+        <div class="text-sm text-gray-500">{% trans "Status" %}: {% if assignment.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</div>
+        <form method="post" class="mt-2">
+          {% csrf_token %}
+          <button name="delete_assignment" value="{{ assignment.id }}" class="text-sm text-red-600 hover:underline">{% trans "Remove" %}</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="text-sm text-gray-500">{% trans "No role assignments." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

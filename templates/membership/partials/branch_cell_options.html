@@ -1,0 +1,7 @@
+{% load i18n %}
+<option value="">{% trans "Select branch cell" %}</option>
+{% for cell in branch_cells %}
+<option value="{{ cell.id }}" {% if selected_cell and selected_cell == cell.id|stringformat:"s" %}selected{% endif %}>
+  {{ cell.name_lang1|default:cell.cell_id }}
+</option>
+{% endfor %}

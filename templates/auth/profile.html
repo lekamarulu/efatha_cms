@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "My Profile" %} | {{ block.super }}{% endblock %}
+
+{% block content %}
+<!-- ===== Page Wrapper Start ===== -->
+<div class="relative p-6 bg-white z-1 dark:bg-gray-900 sm:p-0">
+  <div
+    class="relative flex flex-col justify-center w-full h-screen dark:bg-gray-900 sm:p-0 lg:flex-row"
+  >
+    <!-- Form -->
+    <div class="flex flex-col flex-1 w-full lg:w-1/2">
+      <div class="w-full max-w-md pt-10 mx-auto">
+        <a
+          href="{% url 'index' %}"
+          class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+        >
+          <svg
+            class="stroke-current"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+          >
+            <path
+              d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
+              stroke=""
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {% trans "Back to Dashboard" %}
+        </a>
+      </div>
+      <div
+        class="flex flex-col justify-center flex-1 w-full max-w-md mx-auto"
+      >
+        <div>
+          <div class="mb-5 sm:mb-8">
+            <h1
+              class="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md"
+            >
+              {% trans "My Profile" %}
+            </h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              {% trans "Manage your account settings" %}
+            </p>
+          </div>
+          
+          {% if messages %}
+          <div class="mb-4">
+            {% for message in messages %}
+            <div class="p-4 mb-2 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200{% else %}bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200{% endif %}">
+              {{ message }}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          
+          <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <div class="space-y-4">
+              <!-- Name Fields -->
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <!-- First Name -->
+                <div>
+                  <label
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                  >
+                    {% trans "First Name" %}
+                  </label>
+                  {{ form.first_name }}
+                  {% if form.first_name.errors %}
+                  <p class="mt-1 text-sm text-red-500">{{ form.first_name.errors|join:", " }}</p>
+                  {% endif %}
+                </div>
+                
+                <!-- Last Name -->
+                <div>
+                  <label
+                    class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                  >
+                    {% trans "Last Name" %}
+                  </label>
+                  {{ form.last_name }}
+                  {% if form.last_name.errors %}
+                  <p class="mt-1 text-sm text-red-500">{{ form.last_name.errors|join:", " }}</p>
+                  {% endif %}
+                </div>
+              </div>
+              
+              <!-- Email (read-only) -->
+              <div>
+                <label
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
+                  {% trans "Email" %}
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ form.email.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              
+              <!-- Phone -->
+              <div>
+                <label
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
+                  {% trans "Phone Number" %}
+                </label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ form.phone.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              
+              <!-- Non-field errors -->
+              {% if form.non_field_errors %}
+              <div class="p-3 rounded-lg bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">
+                {% for error in form.non_field_errors %}
+                <p class="text-sm">{{ error }}</p>
+                {% endfor %}
+              </div>
+              {% endif %}
+              
+              <!-- Button -->
+              <div class="flex gap-3">
+                <button
+                  type="submit"
+                  class="flex items-center justify-center px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600"
+                >
+                  {% trans "Save Changes" %}
+                </button>
+                <a
+                  href="{% url 'auth:password_change' %}"
+                  class="flex items-center justify-center px-4 py-3 text-sm font-medium text-gray-700 transition rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                >
+                  {% trans "Change Password" %}
+                </a>
+              </div>
+            </div>
+          </form>
+          
+          <!-- User Roles -->
+          <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">
+              {% trans "Your Roles" %}
+            </h3>
+            {% if user_roles %}
+            <div class="flex flex-wrap gap-2">
+              {% for role in user_roles %}
+              <span class="px-3 py-1 text-sm font-medium rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300">
+                {{ role.display_name }}
+              </span>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              {% trans "No roles assigned yet." %}
+            </p>
+            {% endif %}
+          </div>
+          
+          <!-- Linked Member Profile -->
+          {% if member %}
+          <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white">
+              {% trans "Linked Member Profile" %}
+            </h3>
+            <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-800">
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="font-medium text-gray-800 dark:text-gray-200">{% trans "Member ID:" %}</span>
+                {{ member.member_ref }}
+              </p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="font-medium text-gray-800 dark:text-gray-200">{% trans "Full Name:" %}</span>
+                {{ member.full_name }}
+              </p>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <!-- Sidebar with user info -->
+    <div
+      class="relative items-center hidden w-full h-full bg-brand-950 dark:bg-white/5 lg:grid lg:w-1/2"
+    >
+      <div class="flex items-center justify-center z-1">
+        <div class="flex flex-col items-center max-w-xs">
+          <div class="w-24 h-24 mb-4 overflow-hidden rounded-full border border-white/20">
+            <img src="{% static './images/user/anonymous-avatar.svg' %}" alt="Anonymous Avatar" class="h-full w-full object-cover" />
+          </div>
+          <h2 class="mb-1 text-xl font-semibold text-center text-white">
+            {{ user.get_full_name|default:user.username }}
+          </h2>
+          <p class="mb-4 text-center text-gray-400 dark:text-gray-500">
+            {{ user.email }}
+          </p>
+          
+          {% if primary_role %}
+          <div class="px-4 py-2 rounded-full bg-brand-800">
+            <span class="text-sm font-medium text-white">
+              {{ primary_role.display_name }}
+            </span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== Page Wrapper End ===== -->
+{% endblock %}

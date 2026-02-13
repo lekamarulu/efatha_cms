@@ -1,1 +1,0 @@
-default_app_config = 'global_setup.membership.apps.MembershipsConfig'

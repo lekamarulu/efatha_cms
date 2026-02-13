@@ -1,9 +1,0 @@
-{% load static %}
-{% load crispy_forms_tags %}
-<div>
-    <h1>Conditions</h1>
-    <a href='{% url "assetconditionref_create" %}'>Add Condition</a>
-    {% for facility in object_list %}
-        <p>{{ assetconditionref.autoref }}: {{ assetconditionref.condition }}</p>
-    {% endfor %}
-</div>

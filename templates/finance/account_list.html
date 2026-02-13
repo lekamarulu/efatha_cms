@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Accounts" %} | {{ block.super }}{% endblock %}
+{% block page_name %}finance{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Chart of Accounts" %}</h1>
+  <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/50"><tr><th class="px-4 py-3 text-left">{% trans "Code" %}</th><th class="px-4 py-3 text-left">{% trans "Name" %}</th><th class="px-4 py-3 text-left">{% trans "Category" %}</th><th class="px-4 py-3 text-right">{% trans "Balance" %}</th></tr></thead>
+        <tbody>
+          {% for account in accounts %}
+          <tr class="border-t border-gray-200 dark:border-gray-800"><td class="px-4 py-3">{{ account.account_code }}</td><td class="px-4 py-3">{{ account.account_name }}</td><td class="px-4 py-3">{{ account.category_code.name|default:'-' }}</td><td class="px-4 py-3 text-right">{{ account.balance|default:0|floatformat:2 }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">{% trans "No accounts available." %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

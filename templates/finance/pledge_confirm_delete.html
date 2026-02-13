@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Delete Pledge" %} | {{ block.super }}{% endblock %}
+{% block page_name %}finance{% endblock %}
+{% block content %}
+<div class="max-w-xl rounded-2xl border border-red-200 bg-white p-6 dark:border-red-800 dark:bg-white/[0.03]"><h1 class="text-xl font-semibold text-gray-800 dark:text-white">{% trans "Delete Pledge" %}</h1><p class="mt-2 text-sm">{% blocktrans with code=object.pledge_code %}Delete pledge {{ code }}?{% endblocktrans %}</p><form method="post" class="mt-4 flex gap-2">{% csrf_token %}<button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm text-white">{% trans "Delete" %}</button><a href="{% url 'finance:pledge-list' %}" class="rounded-lg border px-4 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Cancel" %}</a></form></div>
+{% endblock %}

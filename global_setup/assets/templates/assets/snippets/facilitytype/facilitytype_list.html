@@ -1,9 +1,0 @@
-{% load static %}
-{% load crispy_forms_tags %}
-<div>
-    <h1>Facility Types</h1>
-    <a href='{% url "facilitytype_create" %}'>Add facility type</a>
-    {% for facility in object_list %}
-        <p>{{ facility.autoref }}: {{ facility.facilitytype }}</p>
-    {% endfor %}
-</div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Journals" %} | {{ block.super }}{% endblock %}
+{% block page_name %}finance{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Journal Headers" %}</h1>
+  <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/50"><tr><th class="px-4 py-3 text-left">{% trans "Journal No" %}</th><th class="px-4 py-3 text-left">{% trans "Date" %}</th><th class="px-4 py-3 text-left">{% trans "Branch" %}</th><th class="px-4 py-3 text-left">{% trans "Description" %}</th></tr></thead>
+        <tbody>
+          {% for journal in journals %}
+          <tr class="border-t border-gray-200 dark:border-gray-800"><td class="px-4 py-3">{{ journal.journal_no|default:'-' }}</td><td class="px-4 py-3">{{ journal.journal_date|default:'-' }}</td><td class="px-4 py-3">{{ journal.branch.name_lang1|default:journal.branch_ref }}</td><td class="px-4 py-3">{{ journal.description|default:'-' }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">{% trans "No journals available." %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

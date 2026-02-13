@@ -1,2 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+htmlcov/
+.cache/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Django
+staticfiles/
+media/
+
+# Local data dumps
+data/*.backup
+data/*.sql
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# IDEs
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Frontend
 /ui/node_modules/
 /ui/.next/
+node_modules/
+package-lock.json
+
+# Webpack compiled assets (generated, not source)
+static/css/
+static/js/
+static/images/
+static/fonts/
+static/*.html
+
+# Keep source files
+!src/

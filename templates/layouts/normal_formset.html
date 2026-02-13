@@ -1,9 +1,0 @@
-{% load static %}
-{% load crispy_forms_tags %}
-{{ formset.management_form }}
-{% for form in formset.forms %}
-    {% crispy form %}
-{% endfor %}
-
-
-

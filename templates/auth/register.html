@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign Up" %} | {{ block.super }}{% endblock %}
+
+{% block auth_content %}
+<!-- ===== Page Wrapper Start ===== -->
+<div class="relative p-6 bg-white z-1 dark:bg-gray-900 sm:p-0">
+  <div
+    class="flex flex-col justify-center w-full h-screen dark:bg-gray-900 sm:p-0 lg:flex-row"
+  >
+    <!-- Form -->
+    <div class="flex flex-col flex-1 w-full lg:w-1/2">
+      <div class="w-full max-w-md pt-5 mx-auto sm:py-10">
+        <a
+          href="{% url 'index' %}"
+          class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+        >
+          <svg
+            class="stroke-current"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+          >
+            <path
+              d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
+              stroke=""
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {% trans "Back to dashboard" %}
+        </a>
+      </div>
+      <div
+        class="flex flex-col justify-center flex-1 w-full max-w-md mx-auto"
+      >
+        <div class="mb-5 sm:mb-8">
+          <h1
+            class="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md"
+          >
+            {% trans "Create Your Account" %}
+          </h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {% trans "Enter your details to create your account" %}
+          </p>
+        </div>
+        
+        {% if messages %}
+        <div class="mb-4">
+          {% for message in messages %}
+          <div class="p-4 mb-2 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200{% else %}bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          <div class="space-y-4">
+            <!-- Name Fields -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- First Name -->
+              <div>
+                <label
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
+                  {% trans "First Name" %}<span class="text-error-500">*</span>
+                </label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ form.first_name.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              
+              <!-- Last Name -->
+              <div>
+                <label
+                  class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                >
+                  {% trans "Last Name" %}<span class="text-error-500">*</span>
+                </label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                <p class="mt-1 text-sm text-red-500">{{ form.last_name.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Email -->
+            <div>
+              <label
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
+                {% trans "Email" %}<span class="text-error-500">*</span>
+              </label>
+              {{ form.email }}
+              {% if form.email.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.email.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Username -->
+            <div>
+              <label
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
+                {% trans "Username" %}<span class="text-error-500">*</span>
+              </label>
+              {{ form.username }}
+              {% if form.username.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.username.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Phone -->
+            <div>
+              <label
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
+                {% trans "Phone Number" %}
+              </label>
+              {{ form.phone }}
+              {% if form.phone.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.phone.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Password -->
+            <div>
+              <label
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
+                {% trans "Password" %}<span class="text-error-500">*</span>
+              </label>
+              {{ form.password }}
+              {% if form.password.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.password.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Confirm Password -->
+            <div>
+              <label
+                class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+              >
+                {% trans "Confirm Password" %}<span class="text-error-500">*</span>
+              </label>
+              {{ form.password_confirm }}
+              {% if form.password_confirm.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.password_confirm.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Terms Agreement -->
+            <div>
+              <div class="flex items-start">
+                {{ form.agree_terms }}
+                <label
+                  for="agree_terms"
+                  class="ml-2 text-sm font-normal text-gray-700 cursor-pointer select-none dark:text-gray-400"
+                >
+                  {% trans "I agree to the" %}
+                  <a href="#" class="text-brand-500 hover:text-brand-600">
+                    {% trans "Terms and Conditions" %}
+                  </a>
+                  {% trans "and" %}
+                  <a href="#" class="text-brand-500 hover:text-brand-600">
+                    {% trans "Privacy Policy" %}
+                  </a>
+                </label>
+              </div>
+              {% if form.agree_terms.errors %}
+              <p class="mt-1 text-sm text-red-500">{{ form.agree_terms.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Non-field errors -->
+            {% if form.non_field_errors %}
+            <div class="p-3 rounded-lg bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200">
+              {% for error in form.non_field_errors %}
+              <p class="text-sm">{{ error }}</p>
+              {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Button -->
+            <div>
+              <button
+                type="submit"
+                class="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600"
+              >
+                {% trans "Create Account" %}
+              </button>
+            </div>
+          </div>
+        </form>
+        
+        <div class="mt-5">
+          <p
+            class="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start"
+          >
+            {% trans "Already have an account?" %}
+            <a
+              href="{% url 'auth:login' %}"
+              class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+            >
+              {% trans "Sign In" %}
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <div
+      class="relative items-center hidden w-full h-full bg-brand-950 dark:bg-white/5 lg:grid lg:w-1/2"
+    >
+      <div class="flex items-center justify-center z-1">
+        <!-- ===== Common Grid Shape Start ===== -->
+        {% include "partials/common-grid-shape.html" %}
+        <div class="flex flex-col items-center max-w-xs">
+          <a href="{% url 'index' %}" class="block mb-4">
+            <img src="{% static './images/logo/auth-logo.svg' %}" alt="Logo" />
+          </a>
+          <p class="text-center text-gray-400 dark:text-white/60">
+            {% trans "Efatha Church Management System" %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== Page Wrapper End ===== -->
+{% endblock %}
+

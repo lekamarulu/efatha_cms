@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Membership" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">
+        {% trans "Membership" %}
+      </h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        {% trans "Overview of member records and branch activity." %}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'membership:member-list' %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200">
+        {% trans "View Members" %}
+      </a>
+      <a href="{% url 'membership:attendance-service-list' %}" class="rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-700 dark:border-brand-700 dark:text-brand-300">
+        {% trans "Attendance" %}
+      </a>
+      <a href="{% url 'membership:member-create' %}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+        {% trans "Add Member" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Total Members" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+        {{ total_members|default:0 }}
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Active Branch Assignments" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">
+        {{ active_branches|default:0 }}
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Male Members" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ male_members|default:0 }}</div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Female Members" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ female_members|default:0 }}</div>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Attendance Services" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ attendance_services|default:0 }}</div>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Total Attendance (Services)" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_service_attendance|default:0 }}</div>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="text-sm text-gray-500 dark:text-gray-400">{% trans "Saved in Services" %}</div>
+      <div class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_saved_in_services|default:0 }}</div>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <h2 class="text-lg font-semibold text-gray-800 dark:text-white">{% trans "Recent Members" %}</h2>
+    <ul class="mt-4 space-y-2 text-sm">
+      {% for member in recent_members %}
+      <li class="flex items-center justify-between rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-800">
+        <span>{{ member.full_name }} ({{ member.member_ref }})</span>
+        <a href="{% url 'membership:member-detail' member.pk %}" class="text-brand-600 hover:underline">{% trans "Open" %}</a>
+      </li>
+      {% empty %}
+      <li class="text-gray-500 dark:text-gray-400">{% trans "No members yet." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

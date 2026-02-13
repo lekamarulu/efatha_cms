@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Finance" %} | {{ block.super }}{% endblock %}
+{% block page_name %}finance{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Finance" %}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{% trans "Manage donations, projects, pledges, and accounting records." %}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'finance:donor-create' %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Add Donor" %}</a>
+      <a href="{% url 'finance:pledge-create' %}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white">{% trans "Add Pledge" %}</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Chart of Accounts" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_accounts }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Donors" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_donors }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Active Projects" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ active_projects }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Total Pledged" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_pledged|floatformat:2 }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Total Collected" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_paid|floatformat:2 }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Collection Rate" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ collection_rate }}%</p></div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <h2 class="mb-3 text-lg font-semibold text-gray-800 dark:text-white">{% trans "Quick Navigation" %}</h2>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <a href="{% url 'finance:account-list' %}" class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">{% trans "Accounts" %}</a>
+        <a href="{% url 'finance:journal-list' %}" class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">{% trans "Journals" %}</a>
+        <a href="{% url 'finance:donor-list' %}" class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">{% trans "Donors" %}</a>
+        <a href="{% url 'finance:project-list' %}" class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">{% trans "Projects" %}</a>
+        <a href="{% url 'finance:pledge-list' %}" class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700">{% trans "Pledges" %}</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <h2 class="mb-3 text-lg font-semibold text-gray-800 dark:text-white">{% trans "Recent Pledges" %}</h2>
+      <ul class="space-y-2 text-sm">
+        {% for pledge in recent_pledges %}
+        <li class="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+          <div class="font-medium text-gray-800 dark:text-white">{{ pledge.pledge_code|default:'-' }} - {{ pledge.pledge_amount|floatformat:2 }}</div>
+          <div class="text-gray-500">{{ pledge.donor.full_name|default:'-' }} | {{ pledge.project.project_name|default:'-' }}</div>
+        </li>
+        {% empty %}
+        <li class="text-gray-500">{% trans "No pledges yet." %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

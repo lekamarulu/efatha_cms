@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Attendance Details" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{{ service.get_service_type_display }}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        {{ service.service_date }} - {{ service.branch.name_lang1|default:service.branch_ref }} - {% trans "Preacher" %}: {{ service.preacher_name }}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'membership:attendance-service-edit' service.id %}" class="rounded-lg border border-amber-500 px-4 py-2 text-sm font-medium text-amber-600">{% trans "Edit Service" %}</a>
+      <a href="{% url 'membership:attendance-record-create' service.id %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200">{% trans "Optional Member Record" %}</a>
+      <a href="{% url 'membership:attendance-service-list' %}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700 dark:text-white">{% trans "Back" %}</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-7">
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Children (Male)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.children_male_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Children (Female)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.children_female_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Adults (Male)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.adults_male_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Adults (Female)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.adults_female_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Saved (Male)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.saved_male_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Saved (Female)" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ service.saved_female_count }}</p></div>
+    <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-xs text-gray-500">{% trans "Total Attendance" %}</p><p class="mt-1 text-xl font-semibold text-gray-800 dark:text-white">{{ total_attendance }}</p></div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-800">
+      <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-200">{% trans "Optional Member-Level Records" %}</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/50">
+          <tr>
+            <th class="px-4 py-3 text-left">{% trans "Member Ref" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Member Name" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Status" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Check-in Time" %}</th>
+            <th class="px-4 py-3 text-right">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in records %}
+          <tr class="border-t border-gray-200 dark:border-gray-800">
+            <td class="px-4 py-3">{{ record.member_ref }}</td>
+            <td class="px-4 py-3">{{ record.member.full_name }}</td>
+            <td class="px-4 py-3">{{ record.get_status_display }}</td>
+            <td class="px-4 py-3">{{ record.check_in_time|default:"-" }}</td>
+            <td class="px-4 py-3 text-right">
+              <a href="{% url 'membership:attendance-record-edit' record.pk %}" class="text-amber-600 hover:underline">{% trans "Edit" %}</a>
+              <a href="{% url 'membership:attendance-record-delete' record.pk %}" class="ml-3 text-red-600 hover:underline">{% trans "Delete" %}</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{% trans "No attendance records yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

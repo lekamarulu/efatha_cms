@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Settings" %} | {{ block.super }}{% endblock %}
+{% block page_name %}global_setup{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div><h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Settings" %}</h1><p class="text-sm text-gray-500 dark:text-gray-400">{% trans "Manage organization-wide configuration." %}</p></div>
+    <a href="{% url 'global_setup:default-info' %}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white">{% trans "Edit Default Info" %}</a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Regions" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_regions }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Branches" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_branches }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Departments" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_departments }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Ministries" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_ministries }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Positions" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_positions }}</p></div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"><p class="text-sm text-gray-500">{% trans "Currencies" %}</p><p class="mt-2 text-2xl font-semibold text-gray-800 dark:text-white">{{ total_currencies }}</p></div>
+  </div>
+
+  <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+    <h2 class="mb-3 text-lg font-semibold text-gray-800 dark:text-white">{% trans "Configuration Areas" %}</h2>
+    <div class="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:region-list' %}">{% trans "Regions" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:branch-list' %}">{% trans "Branches" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:department-list' %}">{% trans "Departments" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:ministry-list' %}">{% trans "Ministries" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:position-list' %}">{% trans "Positions" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:currency-list' %}">{% trans "Currencies" %}</a>
+      <a class="rounded-lg border border-gray-200 px-3 py-2 dark:border-gray-700" href="{% url 'global_setup:default-info' %}">{% trans "Default Info" %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

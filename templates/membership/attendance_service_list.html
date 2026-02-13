@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Service Attendance" %} | {{ block.super }}{% endblock %}
+{% block page_name %}membership{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">{% trans "Service Attendance" %}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{% trans "Record and track attendance per church service." %}</p>
+    </div>
+    <a href="{% url 'membership:attendance-service-create' %}" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+      {% trans "Add Attendance" %}
+    </a>
+  </div>
+
+  <form method="get" class="flex gap-2">
+    <input type="text" name="search" value="{{ search_query }}" placeholder="{% trans 'Search services...' %}" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+    <button type="submit" class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium dark:border-gray-700 dark:text-white">{% trans "Search" %}</button>
+  </form>
+
+  <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/50">
+          <tr>
+            <th class="px-4 py-3 text-left">{% trans "Date" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Service Type" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Preacher" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Branch" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Children (M/F)" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Adults (M/F)" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Saved (M/F)" %}</th>
+            <th class="px-4 py-3 text-left">{% trans "Total Attendance" %}</th>
+            <th class="px-4 py-3 text-right">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for service in services %}
+          <tr class="border-t border-gray-200 dark:border-gray-800">
+            <td class="px-4 py-3">{{ service.service_date }}</td>
+            <td class="px-4 py-3">{{ service.get_service_type_display }}</td>
+            <td class="px-4 py-3">{{ service.preacher_name }}</td>
+            <td class="px-4 py-3">{{ service.branch.name_lang1|default:service.branch_ref }}</td>
+            <td class="px-4 py-3">{{ service.children_male_count }} / {{ service.children_female_count }}</td>
+            <td class="px-4 py-3">{{ service.adults_male_count }} / {{ service.adults_female_count }}</td>
+            <td class="px-4 py-3">{{ service.saved_male_count }} / {{ service.saved_female_count }}</td>
+            <td class="px-4 py-3">{{ service.total_attendance }}</td>
+            <td class="px-4 py-3 text-right">
+              <a href="{% url 'membership:attendance-service-detail' service.pk %}" class="text-brand-600 hover:underline">{% trans "Open" %}</a>
+              <a href="{% url 'membership:attendance-service-edit' service.pk %}" class="ml-3 text-amber-600 hover:underline">{% trans "Edit" %}</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{% trans "No services found." %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
